@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <title>小川胡志明地图 · 微信 xiaochuan660088</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
   <style>
     :root {
@@ -333,10 +334,94 @@
       .popup h3 { font-size: 18px; }
       .popup table { font-size: 14px; }
     }
+    :root { --long-thanh: #0052cc; }
+    .toolbar { flex-wrap: wrap; }
+    .toolbar #btnLongThanh {
+      flex-basis: 100%; color: var(--long-thanh); border-color: #b7d2ff; background: #eef5ff;
+    }
+    .airport-swatch { background: var(--long-thanh); }
+    .long-thanh-marker {
+      display: grid; place-items: center; box-sizing: border-box;
+      color: white; background: var(--long-thanh); border: 3px solid white;
+      border-radius: 50%; font: 700 21px/1 sans-serif;
+      box-shadow: 0 2px 7px #17365d66;
+    }
+    .leaflet-tooltip.long-thanh-label {
+      color: var(--long-thanh); border: 1px solid #b7d2ff; border-radius: 999px;
+      padding: 4px 10px; font-size: 13px; font-weight: 750; white-space: nowrap;
+    }
+    .long-thanh-label::before { display: none; }
+    .long-thanh-popup a.maps-link { background: var(--long-thanh); }
+    .map-search {
+      position: absolute; z-index: 1001; top: 12px; left: max(372px, calc(50% - 200px));
+      width: min(400px, calc(100% - max(372px, 50% - 200px) - 100px));
+      color: var(--ink);
+    }
+    .map-search form, .search-results {
+      background: #fff; border: 1px solid #dbe3ec; border-radius: 12px;
+      box-shadow: 0 3px 16px #172c4530;
+    }
+    .map-search form { display: flex; align-items: center; gap: 3px; padding: 4px; }
+    .map-search input {
+      flex: 1; min-width: 0; border: 0; background: transparent;
+      padding: 8px; font: inherit; font-size: 16px; color: inherit;
+    }
+    .map-search button { font: inherit; cursor: pointer; }
+    .search-submit, .popup .maps-link {
+      background: #075c9b; color: white; border: 0; border-radius: 8px;
+      font-weight: 650; white-space: nowrap; padding: 8px 10px;
+    }
+    .search-clear {
+      background: transparent; border: 0; color: #475569;
+      min-width: 33px; min-height: 36px; font-size: 22px !important;
+    }
+    .search-results {
+      margin-top: 6px; max-height: min(50dvh, 420px); overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .search-option {
+      width: 100%; display: flex; align-items: flex-start; gap: 8px;
+      padding: 9px 10px; text-align: left; color: inherit; background: white;
+      border: 0; border-bottom: 1px solid #edf1f5;
+    }
+    .search-option:hover, .search-option[aria-selected="true"] { background: #eaf4ff; }
+    .search-option strong, .search-option small { display: block; overflow-wrap: anywhere; }
+    .search-option small, .search-status { color: #475569; font-size: 12px; }
+    .search-status { padding: 8px 10px; }
+    .search-badge { flex: none; background: #e8edf6; border-radius: 5px; padding: 2px 5px; font-size: 11px; }
+    .poi-rating { margin: 4px 0 7px; font-size: 12px; font-weight: 650; color: #854d0e; }
+    .popup .maps-link { display: inline-block; margin-top: 7px; text-decoration: none; }
+    .popup .maps-link:hover { background: #064677; }
+    .popup .maps-link + .popup-source { margin-left: 8px; }
+    .search-pin { background: #6633a6; border: 3px solid white; border-radius: 50% 50% 50% 0;
+      box-shadow: 0 2px 8px #0006; transform: rotate(-45deg); width: 25px; height: 25px; }
+    .search-pin::after { content: ""; display: block; margin: 6px; width: 7px; height: 7px; background: white; border-radius: 50%; }
+    @media (max-width: 760px) {
+      .map-search { top: max(10px, env(safe-area-inset-top)); left: 58px; right: 62px; width: auto; }
+    }
+    @media (max-width: 640px) {
+      .leaflet-top.leaflet-right .leaflet-control-layers-expanded { margin-top: 64px; }
+    }
+    @media (min-width: 641px) and (max-width: 760px) {
+      .panel { top: 64px; max-height: calc(100vh - 76px); }
+    }
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <div class="map-search" id="mapSearch" role="search" aria-label="全地图搜索">
+    <form id="searchForm">
+      <input id="searchInput" type="text" placeholder="搜索地点、小区、商超" aria-label="搜索地点、小区、商超"
+        role="combobox" aria-autocomplete="list" aria-controls="searchOptions" aria-expanded="false"
+        autocomplete="off" enterkeyhint="search" maxlength="150">
+      <button type="button" class="search-clear" id="searchClear" aria-label="清除搜索和定位标记" hidden>×</button>
+      <button type="submit" class="search-submit">搜索</button>
+    </form>
+    <div class="search-results" id="searchResults" hidden>
+      <div id="searchOptions" role="listbox" aria-label="搜索结果"></div>
+      <div class="search-status" id="searchStatus" role="status" hidden></div>
+    </div>
+  </div>
   <aside class="panel" id="panel">
     <button class="collapse-btn" id="collapseBtn" title="折叠/展开" aria-label="折叠面板">▾</button>
     <h1 id="panelTitle">小川胡志明地图</h1>
@@ -345,7 +430,8 @@
       <p class="sub">旧城区行政界线（2021 年合并前）：第 1–12 郡仍各自独立，守德、第 2、第 9 郡尚未合并为守德市。2025 年 7 月起越南已取消郡级建制，本图保留旧界，供房地产区位对照。</p>
       <div class="toolbar">
         <button type="button" id="btnUrban">缩放到城区</button>
-        <button type="button" id="btnAll">含外围县</button>
+        <button type="button" id="btnAll">全市范围</button>
+        <button type="button" id="btnLongThanh">✈️ 龙城国际机场</button>
       </div>
       <div class="toggles">
         <label><input type="checkbox" id="togProperties" checked /> 我的房源（54）</label>
@@ -356,6 +442,9 @@
         <label><input type="checkbox" id="togWards" /> 第 2 郡坊界</label>
         <label><input type="checkbox" id="togRural" /> 外围五县（浅色）</label>
         <label><input type="checkbox" id="togAirport" checked /> 新山一机场</label>
+        <label><input type="checkbox" id="togLongThanh" checked />
+          <span class="swatch airport-swatch" aria-hidden="true"></span> 龙城国际机场
+        </label>
       </div>
       <div class="legend-title">我的房源 · 按区域色标</div>
       <div class="prop-legend" id="propLegend"></div>
@@ -781,6 +870,49 @@
     urbanLayer.addTo(map);
     airport.addTo(map);
 
+    // Full planned site from OSM way 704557284 (Overpass snapshot 2026-06-01).
+    // The current aerodrome way covers a smaller construction footprint.
+    const longThanhColor = getComputedStyle(document.documentElement).getPropertyValue("--long-thanh").trim();
+    const longThanhBoundary = L.polygon([
+      [10.7387088, 107.0206747], [10.7579755, 107.0058396], [10.7606470, 107.0037796],
+      [10.7655302, 107.0000221], [10.7724916, 107.0098628], [10.7738199, 107.0117154],
+      [10.7881602, 107.0316868], [10.8004907, 107.0488599], [10.8066856, 107.0574881],
+      [10.8184914, 107.0739440], [10.8089679, 107.0811055], [10.8029021, 107.0857225],
+      [10.8019643, 107.0864315], [10.7823348, 107.1012667], [10.7714146, 107.0858356],
+      [10.7565221, 107.0646493], [10.7413464, 107.0431452], [10.7312581, 107.0289623],
+      [10.7300850, 107.0273349]
+    ], { color: longThanhColor, weight: 3, fillOpacity: 0.18, bubblingMouseEvents: false });
+    const longThanhMarker = L.marker([10.798, 107.048], {
+      icon: L.divIcon({
+        className: "long-thanh-marker", html: '<span aria-hidden="true">✈︎</span>',
+        iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -19],
+        tooltipAnchor: [0, 19],
+      }),
+      title: "龙城国际机场 / Sân bay quốc tế Long Thành",
+    });
+    longThanhMarker.bindTooltip("✈️ 龙城国际机场", {
+      permanent: true, direction: "bottom", className: "long-thanh-label", opacity: 1,
+    });
+    longThanhMarker.bindPopup(`<div class="popup long-thanh-popup"><h3>龙城国际机场</h3>
+      <div class="vi">Long Thành International Airport<br>Sân bay quốc tế Long Thành · LTH</div>
+      <table>
+        <tr><td>位置</td><td>同奈省龙城县（距胡志明市中心以东约 40 公里）</td></tr>
+        <tr><td>规划</td><td>总规划面积约 5,000 公顷，分阶段建设，远期年客运能力约 1 亿人次。</td></tr>
+      </table>
+      <div class="popup-intro">蓝线为机场规划用地边界。</div>
+      <a class="maps-link" href="https://www.google.com/maps/search/?api=1&amp;query=Long+Thanh+International+Airport"
+        target="_blank" rel="noopener">在 Google Maps 查看 ↗</a>
+    </div>`, {
+      maxWidth: 290, autoPanPaddingTopLeft: [16, 66], autoPanPaddingBottomRight: [16, 90],
+    });
+    longThanhBoundary.on("click", () => {
+      if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
+      longThanhMarker.openPopup();
+    });
+    const longThanhLayer = L.featureGroup([longThanhBoundary, longThanhMarker], {
+      attribution: '龙城机场边界 © <a href="https://www.openstreetmap.org/way/704557284/history">OpenStreetMap</a>',
+    }).addTo(map);
+
     function panelPad() {
       const w = document.getElementById("panel").getBoundingClientRect().width || 320;
       const isMobile = window.innerWidth <= 640;
@@ -794,8 +926,22 @@
       map.fitBounds(urbanLayer.getBounds(), { ...panelPad(), maxZoom: 13 });
     }
     function fitAll() {
-      const g = L.featureGroup([urbanLayer, ruralLayer]);
-      map.fitBounds(g.getBounds(), { ...panelPad(), maxZoom: 11 });
+      const bounds = L.latLngBounds(urbanLayer.getBounds().getSouthWest(), urbanLayer.getBounds().getNorthEast())
+        .extend(ruralLayer.getBounds()).extend(longThanhBoundary.getBounds());
+      const padding = panelPad();
+      padding.paddingBottomRight[0] = 58;
+      map.fitBounds(bounds, { ...padding, maxZoom: 11 });
+    }
+    function jumpToLongThanh() {
+      if (cancelJump) cancelJump();
+      map.closePopup();
+      if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
+      togLongThanh.checked = true;
+      syncLayer(togLongThanh, longThanhLayer);
+      const padding = panelPad();
+      padding.paddingTopLeft[1] = 310;
+      map.fitBounds(longThanhBoundary.getBounds(), { ...padding, maxZoom: 13, animate: false });
+      longThanhMarker.openPopup();
     }
     fitUrban();
 
@@ -809,6 +955,7 @@
     const togWards = document.getElementById("togWards");
     const togRural = document.getElementById("togRural");
     const togAirport = document.getElementById("togAirport");
+    const togLongThanh = document.getElementById("togLongThanh");
 
     function syncLayer(box, layer) {
       if (box.checked) {
@@ -826,8 +973,14 @@
     togRural.addEventListener("change", () => syncLayer(togRural, ruralLayer));
     togAirport.addEventListener("change", () => syncLayer(togAirport, airport));
 
-    document.getElementById("btnUrban").addEventListener("click", fitUrban);
+    togLongThanh.addEventListener("change", () => syncLayer(togLongThanh, longThanhLayer));
+    document.getElementById("btnLongThanh").addEventListener("click", jumpToLongThanh);
+    document.getElementById("btnUrban").addEventListener("click", () => {
+      if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
+      fitUrban();
+    });
     document.getElementById("btnAll").addEventListener("click", () => {
+      if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
       togRural.checked = true;
       syncLayer(togRural, ruralLayer);
       fitAll();
@@ -849,10 +1002,6 @@
       document.getElementById("panelTitle").addEventListener("click", togglePanel);
       // tapping the map closes the open sheet so the map is usable
       map.on("click", () => { if (!panel.classList.contains("collapsed")) togglePanel(); });
-      // zoom/fit buttons inside the sheet: close it so the result is visible
-      ["btnUrban", "btnAll"].forEach(id => document.getElementById(id).addEventListener("click", () => {
-        if (!panel.classList.contains("collapsed")) { togglePanel(); setTimeout(id === "btnAll" ? fitAll : fitUrban, 50); }
-      }));
     }
     L.DomEvent.disableClickPropagation(panel);
     L.DomEvent.disableScrollPropagation(panel);
@@ -916,21 +1065,21 @@
 
     const POIS = [
       // 大型商超 Malls & Supermarkets
-      { cat: "mall", name: "Vincom Đồng Khởi", sub: "Vincom Center Đồng Khởi", addr: "72 Lê Thánh Tôn, Bến Nghé, Quận 1", note: "一郡核心商圈购物中心", lat: 10.778157, lng: 106.701893, osm: "way/1217481835" },
-      { cat: "mall", name: "Saigon Centre · 高岛屋", sub: "Saigon Centre / Takashimaya", addr: "65-67 Lê Lợi, Bến Nghé, Quận 1", note: "含高岛屋百货（Takashimaya）", lat: 10.773240, lng: 106.700878, osm: "way/802125677" },
-      { cat: "mall", name: "Vincom Landmark 81", sub: "Vincom Center Landmark 81", addr: "772 Điện Biên Phủ, Phường 22, Bình Thạnh", note: "Landmark 81 裙楼大型商场与超市", lat: 10.794833, lng: 106.721722, osm: "way/622296615" },
-      { cat: "mall", name: "Pearl Plaza", sub: "Pearl Plaza Mall", addr: "561A Điện Biên Phủ, Phường 25, Bình Thạnh", note: "含超市、餐饮与办公裙楼", lat: 10.800103, lng: 106.718602, osm: "way/1101519713" },
-      { cat: "mall", name: "Thiso Mall Sala", sub: "Thiso Mall Sala & Emart", addr: "10 Mai Chí Thọ, Thủ Thiêm, Quận 2", note: "守添核心综合商场，含 Emart 大型超市", lat: 10.772055, lng: 106.721949, osm: "way/605774020" },
-      { cat: "mall", name: "Vincom Thảo Điền", sub: "Vincom Mega Mall Thảo Điền", addr: "161 Võ Nguyên Giáp, Thảo Điền, Quận 2", note: "紧邻地铁 1 号线草田站", lat: 10.802367, lng: 106.740878, osm: "way/430290607" },
-      { cat: "mall", name: "Estella Place", sub: "Estella Place Mall", addr: "88 Song Hành, An Phú, Quận 2", note: "Estella Heights 裙楼商场，餐饮与超市齐备", lat: 10.801760, lng: 106.748568, osm: "way/723041514" },
-      { cat: "mall", name: "MM Mega Market 安富", sub: "MM Mega Market An Phú", addr: "An Phú – An Khánh, Quận 2", note: "仓储式大型综合超市", lat: 10.800048, lng: 106.743165, osm: "way/112287488" },
-      { cat: "mall", name: "Gigamall", sub: "Gigamall Phạm Văn Đồng", addr: "240-242 Phạm Văn Đồng, Hiệp Bình Chánh, Thủ Đức", note: "大型家庭购物中心（含 Co.opXtra）", lat: 10.8276722, lng: 106.7215390, osm: "node/9586916912" },
-      { cat: "mall", name: "Crescent Mall", sub: "Crescent Mall · AEON Nguyễn Văn Linh", addr: "101 Tôn Dật Tiên, Tân Phú, Quận 7", note: "富美兴半月湖畔购物中心，内有 AEON 百货及超市", lat: 10.728987, lng: 106.718688, osm: "way/188114097" },
-      { cat: "mall", name: "SC VivoCity", sub: "SC VivoCity · Co.opXtra", addr: "1058 Nguyễn Văn Linh, Tân Phong, Quận 7", note: "大型商场，内设 Co.opXtra 大型超市", lat: 10.729931, lng: 106.703387, osm: "way/362000989" },
-      { cat: "mall", name: "Lotte Mart 第7郡", sub: "LOTTE Mart Quận 7", addr: "469 Nguyễn Hữu Thọ, Tân Hưng, Quận 7", note: "韩国乐天玛特大型超市及购物广场", lat: 10.741078, lng: 106.702092, osm: "way/57727327" },
-      { cat: "mall", name: "GO! 阮氏十", sub: "GO! Nguyễn Thị Thập (原 Big C)", addr: "99 Nguyễn Thị Thập, Tân Phú, Quận 7", note: "大型平价商超（原 Big C）", lat: 10.737202, lng: 106.725491, osm: "way/1308072064" },
+      { cat: "mall", name: "Vincom Đồng Khởi", sub: "Vincom Center Đồng Khởi", addr: "72 Lê Thánh Tôn, Bến Nghé, Quận 1", note: "一郡核心商圈购物中心", lat: 10.778157, lng: 106.701893, osm: "way/1217481835", mapsName: "Vincom Center Đồng Khởi", intro: "一郡市中心的时尚商场，汇集 Zara、H&M 和 Adidas，也有餐厅与 CGV 影院，适合逛街后就近用餐。", hours: "每天 10:00–22:00", source: "https://vincom.com.vn/vincom-center-dong-khoi/gioi-thieu" },
+      { cat: "mall", name: "Saigon Centre · 高岛屋", sub: "Saigon Centre / Takashimaya", addr: "65 Lê Lợi, Phường Sài Gòn（旧第1郡）", note: "含高岛屋百货（Takashimaya）", lat: 10.773240, lng: 106.700878, osm: "way/802125677", mapsName: "Saigon Centre", rating: "4.5", intro: "位于黎利大道，由日本高岛屋百货带动，汇集设计师品牌、美妆和日式熟食甜点，适合买礼物或在市中心用餐。", hours: "零售周一至周四 09:30–21:30，周五至周日 09:30–22:00；餐饮 10:00–22:00", source: "https://shopping.saigoncentre.com.vn/en" },
+      { cat: "mall", name: "Vincom Landmark 81", sub: "Vincom Center Landmark 81", addr: "772 Điện Biên Phủ, Phường 22, Bình Thạnh", note: "Landmark 81 裙楼大型商场与超市", lat: 10.794833, lng: 106.721722, osm: "way/622296615", mapsName: "Vincom Center Landmark 81", intro: "位于 Landmark 81 裙楼，有 CGV IMAX、真冰溜冰场和餐饮，周边居民可在同一处吃饭、看电影和带孩子玩。", hours: "工作日 10:00–22:00；周末 09:30–22:00", source: "https://vincom.com.vn/vincom-center-landmark-81/gioi-thieu" },
+      { cat: "mall", name: "Pearl Plaza", sub: "Pearl Plaza Mall", addr: "561A Điện Biên Phủ, Phường 25, Bình Thạnh", note: "含超市、餐饮与办公裙楼", lat: 10.800103, lng: 106.718602, osm: "way/1101519713", mapsName: "Pearl Plaza", intro: "平盛郡办公和住宅综合体的裙楼商场，有 CGV 影院及日常餐饮，是附近住户和上班族看电影、吃饭的便利选择。", source: "https://ssggroup.com.vn/index.php?function=detail&id=203&module=news&page=4" },
+      { cat: "mall", name: "Thiso Mall Sala", sub: "Thiso Mall Sala & Emart", addr: "10 Mai Chí Thọ, Thủ Thiêm, Quận 2", note: "守添核心综合商场，含 Emart 大型超市", lat: 10.772055, lng: 106.721949, osm: "way/605774020", mapsName: "Thiso Mall Sala", intro: "守添 Sala 社区的家庭购物中心，B1 层有韩国 Emart 大型超市，可顺路采购生鲜、韩国食品和日用品。", hours: "商场 10:00–22:00；Emart 07:30–22:30", source: "https://thisomallsala.vn/en/store-detail/emart-sala-EMART10" },
+      { cat: "mall", name: "Vincom Thảo Điền", sub: "Vincom Mega Mall Thảo Điền", addr: "161 Võ Nguyên Giáp, Thảo Điền, Quận 2", note: "紧邻地铁 1 号线草田站", lat: 10.802367, lng: 106.740878, osm: "way/430290607", mapsName: "Vincom Mega Mall Thảo Điền", intro: "靠近地铁 1 号线，B1 有 WinMart，还有优衣库、无印良品和迪卡侬，方便草田居民采购和用餐。", hours: "工作日 10:00–22:00；周末 09:30–22:00", source: "https://vincom.com.vn/vincom-mega-mall-thao-dien/gioi-thieu/" },
+      { cat: "mall", name: "Estella Place", sub: "Estella Place Mall", addr: "88 Song Hành, An Phú, Quận 2", note: "Estella Heights 裙楼商场，餐饮与超市齐备", lat: 10.801760, lng: 106.748568, osm: "way/723041514", mapsName: "Estella Place", intro: "安富的社区型商场，有 Annam Gourmet 进口食品超市和多家餐厅，适合采购进口奶酪、熟食或家庭聚餐。", hours: "商场 09:30–22:00；Annam Gourmet 07:00–22:00", source: "https://estellaplace.com.vn/en-us/annam-gourmet-1" },
+      { cat: "mall", name: "MM Mega Market 安富", sub: "MM Mega Market An Phú", addr: "An Phú – An Khánh, Quận 2", note: "仓储式大型综合超市", lat: 10.800048, lng: 106.743165, osm: "way/112287488", mapsName: "MM Mega Market An Phú", intro: "安富的仓储式批零超市，供应生鲜、干货和大包装日用品，适合家庭集中补货及餐饮采购。", source: "https://mmvietnam.com/en/our-branches/" },
+      { cat: "mall", name: "Gigamall", sub: "Gigamall Phạm Văn Đồng", addr: "240-242 Phạm Văn Đồng, Hiệp Bình Chánh, Thủ Đức", note: "大型家庭购物中心（含 Co.opXtra）", lat: 10.8276722, lng: 106.7215390, osm: "node/9586916912", mapsName: "Gigamall", intro: "守德范文同大道上的大型家庭商场，设有 Co.opXtra、日式超市 ShikiMart 和 JP World 互动娱乐区。", hours: "工作日 09:30–22:00；周末 09:00–22:00", source: "https://gigamall.com.vn/vn/sieu-thi/" },
+      { cat: "mall", name: "Crescent Mall", sub: "Crescent Mall · AEON Nguyễn Văn Linh", addr: "101 Tôn Dật Tiên, Tân Phú, Quận 7", note: "富美兴半月湖畔购物中心，内有 AEON 百货及超市", lat: 10.728987, lng: 106.718688, osm: "way/188114097", mapsName: "Crescent Mall", rating: "4.5", intro: "富美兴半月湖畔的购物中心，B1 有 AEON 超市和日式熟食区，适合买菜、聚餐后沿湖散步。", hours: "AEON 超市 08:00–22:00", source: "https://www.crescentmall.com.vn/tenants/aeon-supermarket" },
+      { cat: "mall", name: "SC VivoCity", sub: "SC VivoCity · Co.opXtra", addr: "1058 Nguyễn Văn Linh, Tân Phong, Quận 7", note: "大型商场，内设 Co.opXtra 大型超市", lat: 10.729931, lng: 106.703387, osm: "way/362000989", mapsName: "SC VivoCity", intro: "阮文灵大道上的五层家庭购物中心，有 Co.opXtra 大卖场、影院和餐饮，方便南区家庭一次办齐采购和休闲。", hours: "每天 10:00–22:00", source: "https://scvivocity.com.vn/en/about-us/" },
+      { cat: "mall", name: "Lotte Mart 第7郡", sub: "LOTTE Mart Quận 7", addr: "469 Nguyễn Hữu Thọ, Tân Hưng, Quận 7", note: "韩国乐天玛特大型超市及购物广场", lat: 10.741078, lng: 106.702092, osm: "way/57727327", mapsName: "LOTTE Mart Nam Sài Gòn", intro: "七郡韩国乐天玛特大型超市，供应生鲜、韩式食品和家用品，适合南区居民每周集中采购。", hours: "每天 08:00–22:00", source: "https://www.lottemart.vn/vi-vtu/about-us" },
+      { cat: "mall", name: "GO! 阮氏十", sub: "GO! Nguyễn Thị Thập (原 Big C)", addr: "99 Nguyễn Thị Thập, Tân Phú, Quận 7", note: "大型平价商超（原 Big C）", lat: 10.737202, lng: 106.725491, osm: "way/1308072064", mapsName: "GO! Nguyễn Thị Thập", intro: "七郡 Cityland 的 GO! 大卖场（原 Big C），以生鲜、食品和家庭日用品为主，方便附近居民一站式采购。", hours: "每天 08:00–22:00", source: "https://sieuthi-go.vn/about-us/store/go-nguyen-thi-thap-26.html" },
 
-      { cat: "mall", name: "Co.opmart Cống Quỳnh", sub: "Co.opmart Cống Quỳnh", addr: "189C Cống Quỳnh, Quận 1", lat: 10.767248, lng: 106.686201, osm: "way/152994798" },
+      { cat: "mall", name: "Co.opmart Cống Quỳnh", sub: "Co.opmart Cống Quỳnh", addr: "189C Cống Quỳnh, Quận 1", lat: 10.767248, lng: 106.686201, osm: "way/152994798", mapsName: "Co.opmart Cống Quỳnh", intro: "一郡 Cống Quỳnh 街的越南本地连锁超市，适合买蔬果、本地零食和日常用品。", source: "https://co-opmart.com.vn/he-thong-sieu-thi/co-opmart-cong-quynh" },
 
       // 国际学校 International Schools
       { cat: "school", name: "BIS 英国国际学校", sub: "British International School HCMC", addr: "246 Nguyễn Văn Hưởng, Thảo Điền, Quận 2", note: "英制国际学校中学部", lat: 10.810235, lng: 106.730623, osm: "node/9587300725" },
@@ -980,7 +1129,7 @@
         const panelBounds = document.getElementById("panel").getBoundingClientRect();
         const left = IS_MOBILE ? mapBounds.left + 10 : panelBounds.right + 10;
         const right = mapBounds.right - 10;
-        const top = mapBounds.top + (IS_MOBILE ? 150 : 45);
+        const top = mapBounds.top + (IS_MOBILE ? 150 : 72);
         const bottom = IS_MOBILE ? panelBounds.top - 12 : mapBounds.bottom - 20;
         popup.options.maxWidth = Math.min(maxWidth, Math.max(140, right - left - 46));
         popup.options.maxHeight = Math.max(100, bottom - top - 66);
@@ -995,6 +1144,11 @@
       requestAnimationFrame(fit);
     }
 
+    function googleMapsLink(query) {
+      return `<a class="maps-link" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(query)}"
+        target="_blank" rel="noopener">在 Google Maps 查看 ↗</a>`;
+    }
+
     for (const poi of POIS) {
       const pt = POI_TYPE_MAP[poi.cat];
       const icon = L.divIcon({
@@ -1005,17 +1159,21 @@
         popupAnchor: [0, -12],
       });
       const marker = L.marker([poi.lat, poi.lng], { icon, pane: "poiPins", zIndexOffset: 200 });
-      const noteRow = poi.note ? `<tr><td>说明</td><td>${poi.note}</td></tr>` : "";
+      const noteRow = !poi.intro && poi.note ? `<tr><td>说明</td><td>${poi.note}</td></tr>` : "";
       marker.bindPopup(`<div class="popup">
         <span class="popup-badge" style="background:${pt.color}">${pt.zh}</span>
         <h3>${poi.name}</h3>
         <div class="vi">${poi.sub}</div>
+        ${poi.rating ? `<div class="poi-rating">★ ${poi.rating} · Google Maps</div>` : ""}
+        ${poi.intro ? `<div class="popup-intro" style="--c:${pt.color}">${poi.intro}</div>` : ""}
         <table>
-          <tr><td>类型</td><td>${pt.typeLabel}</td></tr>
+          ${poi.intro ? "" : `<tr><td>类型</td><td>${pt.typeLabel}</td></tr>`}
           <tr><td>地址</td><td>${poi.addr}</td></tr>
+          ${poi.hours ? `<tr><td>营业时间</td><td>${poi.hours}</td></tr>` : ""}
           ${noteRow}
         </table>
-        <a class="popup-source" href="https://www.openstreetmap.org/${poi.osm}" target="_blank" rel="noopener noreferrer">坐标来源</a>
+        ${googleMapsLink(`${poi.mapsName || poi.sub}, Ho Chi Minh City`)}
+        <a class="popup-source" href="${poi.source || `https://www.openstreetmap.org/${poi.osm}`}" target="_blank" rel="noopener noreferrer">${poi.source ? "资料来源" : "坐标来源"}</a>
       </div>`, { maxWidth: 270, autoPan: false });
 
       marker.on("popupopen", e => fitMarkerPopup(e, 270));
@@ -1355,7 +1513,7 @@
         const sheet = panel.getBoundingClientRect();
         const left = IS_MOBILE ? 14 : sheet.right - viewport.left + 18;
         const right = viewport.width - 14;
-        const top = IS_MOBILE ? 60 : 48;
+        const top = 68;
         const bottom = IS_MOBILE ? sheet.top - viewport.top - 12 : viewport.height - 24;
 
         const pin = item.marker.getLatLng();
@@ -1475,6 +1633,34 @@
     propLayer.addTo(map);
     propLabelLayer.addTo(map);
 
+    function jumpToProperty(item) {
+      if (!togProperties.checked) { togProperties.checked = true; syncProperties(); }
+      if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
+      const target = item.marker.getLatLng();
+      let z = Math.max(map.getZoom(), 16);
+      while (z < map.getMaxZoom()) {
+        const point = map.project(target, z);
+        const hasNeighbor = PROP_ITEMS.some(other => other !== item &&
+          point.distanceTo(map.project(other.marker.getLatLng(), z)) <= 18);
+        if (!hasNeighbor) break;
+        z = Math.min(z + 0.5, map.getMaxZoom());
+      }
+      if (cancelJump) cancelJump();
+      if (activeItem) activeItem.marker.closePopup();
+      const open = () => {
+        cancelJump();
+        requestAnimationFrame(() => item.marker.openPopup());
+      };
+      const timer = setTimeout(open, 700);
+      cancelJump = () => {
+        clearTimeout(timer);
+        map.off("moveend", open);
+        cancelJump = null;
+      };
+      map.on("moveend", open);
+      map.setView(target, z, { animate: true });
+    }
+
     // Populate property color legend & quick-jump directory
     const propLegendEl = document.getElementById("propLegend");
     const propDirBody = document.getElementById("propDirBody");
@@ -1497,33 +1683,7 @@
         b.type = "button";
         b.className = "prop-chip";
         b.textContent = item.p.name;
-        b.addEventListener("click", () => {
-          if (!togProperties.checked) { togProperties.checked = true; syncProperties(); }
-          if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
-          const target = item.marker.getLatLng();
-          let z = Math.max(map.getZoom(), 16);
-          while (z < map.getMaxZoom()) {
-            const point = map.project(target, z);
-            const hasNeighbor = PROP_ITEMS.some(other => other !== item &&
-              point.distanceTo(map.project(other.marker.getLatLng(), z)) <= 18);
-            if (!hasNeighbor) break;
-            z = Math.min(z + 0.5, map.getMaxZoom());
-          }
-          if (cancelJump) cancelJump();
-          if (activeItem) activeItem.marker.closePopup();
-          const open = () => {
-            cancelJump();
-            requestAnimationFrame(() => item.marker.openPopup());
-          };
-          const timer = setTimeout(open, 700);
-          cancelJump = () => {
-            clearTimeout(timer);
-            map.off("moveend", open);
-            cancelJump = null;
-          };
-          map.on("moveend", open);
-          map.setView(target, z, { animate: true });
-        });
+        b.addEventListener("click", () => jumpToProperty(item));
         chips.appendChild(b);
       }
       propDirBody.appendChild(chips);
@@ -1787,6 +1947,362 @@
     map.whenReady(refreshMapOverlays);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshMapOverlays);
     setTimeout(refreshMapOverlays, 320);
+
+    // Local index and city-wide place search.
+    const searchBox = document.getElementById("mapSearch");
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    const searchResults = document.getElementById("searchResults");
+    const searchOptions = document.getElementById("searchOptions");
+    const searchStatus = document.getElementById("searchStatus");
+    L.DomEvent.disableClickPropagation(searchBox);
+    L.DomEvent.disableScrollPropagation(searchBox);
+
+    function normalizeSearch(value) {
+      return value.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/đ/g, "d")
+        .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    }
+
+    const districtNumbers = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+    function districtAliases(text) {
+      const district = text.match(/Quận (\d+)/i)?.[1];
+      return district && districtNumbers[district - 1]
+        ? [`第${district}郡`, `${district}郡`, `${districtNumbers[district - 1]}郡`, `District ${district}`, `Q${district}`] : [];
+    }
+
+    function showSearchLocation(target, zoom, open) {
+      if (cancelJump) cancelJump();
+      map.closePopup();
+      if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
+      map.setView(target, zoom, { animate: false });
+      open();
+    }
+
+    const searchIndex = [];
+    function indexPlace(name, detail, badge, aliases, open) {
+      searchIndex.push({
+        name, detail, badge, open, names: [name, ...aliases].filter(Boolean).map(normalizeSearch),
+        text: normalizeSearch([name, detail, ...aliases].filter(Boolean).join(" ")),
+      });
+    }
+
+    for (const [group, toggle] of [[urbanLayer, togDistricts], [ruralLayer, togRural], [wardLayer, togWards]]) {
+      group.eachLayer(layer => {
+        const p = layer.feature.properties;
+        indexPlace(p.name_zh, p.name_vi, "行政区",
+          [p.name_en, p.name_vi, ...districtAliases(p.name_vi)], () => {
+            if (!toggle.checked) { toggle.checked = true; syncLayer(toggle, group); }
+            const target = layer.getBounds().getCenter();
+            const zoom = Math.min(15, map.getBoundsZoom(layer.getBounds(), false, [90, 155]));
+            showSearchLocation(target, zoom, () => layer.openPopup(target));
+          });
+      });
+    }
+
+    const poiBadges = { mall: "商超", school: "学校", hospital: "医院" };
+    for (const { poi, pt, marker } of POI_ITEMS) {
+      indexPlace(poi.name, poi.addr, poiBadges[poi.cat], [poi.sub, poi.mapsName, ...districtAliases(poi.addr)], () => {
+        document.getElementById(pt.togId).checked = true;
+        showSearchLocation(marker.getLatLng(), 16, () => {
+          refreshMapOverlays();
+          marker.openPopup();
+        });
+      });
+    }
+
+    const listingAliases = {
+      "golden-river": "黄金河岸 巴山", "the-marq": "香港置地", "grand-marina": "万豪公寓",
+      "empire-city": "帝国城", "the-river-thu-thiem": "守添河畔", "sky-garden": "天空花园",
+      "scenic-valley": "景观谷", "nam-phuc": "南福", "hung-phuc": "兴福", midtown: "樱花公园",
+    };
+    for (const item of PROP_ITEMS) {
+      const { p, grp } = item;
+      const phuMyHung = p.g === "d7" && /Quận 7/i.test(p.addr) ? "富美兴 Phú Mỹ Hưng" : "";
+      indexPlace(p.name, p.addr, "房源",
+        [p.sub, grp.zh, grp.vi, p.id, listingAliases[p.id], ...districtAliases(p.addr), phuMyHung],
+        () => jumpToProperty(item));
+    }
+
+    indexPlace("富美兴", "Phú Mỹ Hưng · 第7郡", "片区", ["Phú Mỹ Hưng", "Phu My Hung"], () => {
+      const target = [10.7314, 106.7145];
+      showSearchLocation(target, 15, () => {
+        L.popup({ autoPanPaddingTopLeft: [20, 70] }).setLatLng(target)
+          .setContent('<div class="popup"><h3>富美兴</h3><div class="vi">Phú Mỹ Hưng · 第7郡</div></div>').openOn(map);
+      });
+    });
+    indexPlace("龙城国际机场", "Long Thành International Airport · 同奈省", "机场",
+      ["龙城机场", "龙城", "新机场", "Long Thanh", "Long Thành", "LTH", "airport", "机场",
+        "Sân bay quốc tế Long Thành"], jumpToLongThanh);
+    indexPlace("新山一机场", "Sân bay Tân Sơn Nhất (SGN)", "交通", ["Tan Son Nhat International Airport"], () => {
+      const toggle = document.getElementById("togAirport");
+      if (!toggle.checked) { toggle.checked = true; syncLayer(toggle, airport); }
+      showSearchLocation(airport.getLatLng(), 14, () => airport.openPopup());
+    });
+
+    const cityBox = { west: 106.35, south: 10.35, east: 107.05, north: 11.16 };
+    const osmLink = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+    const geocoderAliases = {
+      "范五老街": "Phạm Ngũ Lão", "裴援街": "Bùi Viện", "碧文街": "Bùi Viện",
+      "西贡河": "Sông Sài Gòn", "滨城市场": "Chợ Bến Thành", "边城市场": "Chợ Bến Thành",
+    };
+    const searchCache = new Map();
+    let searchRequest, searchTimer, searchPin;
+    let lastNominatimRequest = 0;
+    let localMatches = [], remoteMatches = [], searchChoices = [], selectedChoice = -1;
+
+    function cancelCitySearch() {
+      clearTimeout(searchTimer);
+      searchRequest?.abort();
+      searchRequest = null;
+    }
+
+    function closeSearch() {
+      cancelCitySearch();
+      searchResults.hidden = true;
+      searchInput.setAttribute("aria-expanded", "false");
+      searchInput.removeAttribute("aria-activedescendant");
+      selectedChoice = -1;
+    }
+
+    function removeSearchPin() {
+      searchPin?.remove();
+      searchPin = null;
+    }
+
+    function selectSearchResult(result) {
+      closeSearch();
+      removeSearchPin();
+      searchInput.value = result.name;
+      searchClear.hidden = false;
+      searchInput.blur();
+      result.open();
+    }
+
+    function renderSearch(message = "", provider = "") {
+      const query = searchInput.value.trim();
+      searchChoices = [...localMatches, ...remoteMatches];
+      if (query.length >= 2) {
+        searchChoices.push({
+          name: `在胡志明市搜索「${query}」`, badge: "全城",
+          action: () => searchCity(true),
+        });
+      }
+      selectedChoice = -1;
+      searchInput.removeAttribute("aria-activedescendant");
+      searchOptions.replaceChildren();
+      searchChoices.forEach((result, i) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "search-option";
+        row.id = `search-option-${i}`;
+        row.setAttribute("role", "option");
+        row.setAttribute("aria-selected", "false");
+        row.tabIndex = -1;
+        const badge = document.createElement("span");
+        badge.className = "search-badge";
+        badge.textContent = result.badge;
+        const text = document.createElement("span");
+        const name = document.createElement("strong");
+        name.textContent = result.name;
+        text.append(name);
+        if (result.detail) {
+          const detail = document.createElement("small");
+          detail.textContent = result.detail;
+          text.append(detail);
+        }
+        row.append(badge, text);
+        row.addEventListener("click", () => result.action ? result.action() : selectSearchResult(result));
+        searchOptions.append(row);
+      });
+      searchStatus.textContent = message;
+      if (provider) searchStatus.insertAdjacentHTML("beforeend", `地点数据 © ${osmLink} · ${provider}`);
+      searchStatus.hidden = !message && !provider;
+      searchResults.hidden = !query;
+      searchInput.setAttribute("aria-expanded", String(!!query));
+      searchResults.scrollTop = 0;
+    }
+
+    function updateLocalSearch() {
+      cancelCitySearch();
+      const query = normalizeSearch(searchInput.value);
+      searchClear.hidden = !searchInput.value && !searchPin;
+      remoteMatches = [];
+      localMatches = query ? searchIndex.map(item => ({
+        item,
+        score: item.names.includes(query) ? 3 : item.names.some(name => name.startsWith(query)) ? 2 :
+          query.split(" ").every(term => item.text.includes(term)) ? 1 : 0,
+      })).filter(match => match.score).sort((a, b) => b.score - a.score)
+        .map(match => match.item) : [];
+      renderSearch();
+      if (!localMatches.length && query.length >= 2) {
+        searchTimer = setTimeout(() => searchCity(false), 400);
+      }
+    }
+
+    function textHtml(value) {
+      const node = document.createElement("span");
+      node.textContent = value;
+      return node.innerHTML;
+    }
+
+    const placeTypes = {
+      marketplace: "市场", mall: "购物中心", supermarket: "超市", apartments: "公寓",
+      residential: "住宅区", river: "河流", school: "学校", hospital: "医院",
+      park: "公园", suburb: "片区", attraction: "景点", station: "车站", street: "街道",
+    };
+
+    function showExternalPlace(place) {
+      const { name, detail, lat, lng, provider, type } = place;
+      const target = L.latLng(lat, lng);
+      const nearby = PROP_ITEMS.map(({ p, grp }) => ({ p, grp, distance: target.distanceTo([p.lat, p.lng]) }))
+        .filter(item => item.distance <= 3000).sort((a, b) => a.distance - b.distance).slice(0, 3);
+      const nearbyHtml = nearby.length ? `<div class="popup-near">
+        <div class="popup-near-title">附近房源 · 直线距离</div>
+        ${nearby.map(({ p, grp, distance }) => `<div class="popup-near-row">
+          <span class="popup-near-dot" style="background:${grp.color}"></span>
+          ${textHtml(p.name)} · ${distance < 1000 ? `${Math.round(distance)} 米` : `${(distance / 1000).toFixed(1)} 公里`}
+        </div>`).join("")}</div>` : "";
+      showSearchLocation(target, type === "river" ? 13 : 16, () => {
+        const icon = L.divIcon({
+          className: "", html: '<div class="search-pin"></div>',
+          iconSize: [31, 31], iconAnchor: [15, 29], popupAnchor: [0, -27],
+        });
+        searchPin = L.marker(target, { icon, alt: name, title: name, zIndexOffset: 3000 }).addTo(map)
+          .bindPopup(`<div class="popup">
+            <span class="popup-badge" style="background:#6633a6">${placeTypes[type] || "搜索地点"}</span>
+            <h3>${textHtml(name)}</h3>
+            <div class="vi">${textHtml(detail)}</div>
+            ${nearbyHtml}
+            ${googleMapsLink(`${name}, ${detail} Ho Chi Minh City`)}
+            <div class="popup-source">地点数据 © ${osmLink} · ${provider}</div>
+          </div>`, { maxWidth: 270, autoPan: false })
+          .on("popupopen", e => fitMarkerPopup(e, 270));
+        searchPin.openPopup();
+      });
+    }
+
+    async function fetchSearchJson(url, request) {
+      const response = await fetch(url, { signal: AbortSignal.any([request.signal, AbortSignal.timeout(5500)]) });
+      if (!response.ok) throw new Error(`Geocoder HTTP ${response.status}`);
+      return response.json();
+    }
+
+    async function geocodeCity(query, provider, request) {
+      const { west, south, east, north } = cityBox;
+      let places;
+      if (provider === "Photon") {
+        const params = new URLSearchParams({ q: query, lat: "10.7769", lon: "106.7009", limit: "6",
+          bbox: `${west},${south},${east},${north}` });
+        const data = await fetchSearchJson(`https://photon.komoot.io/api/?${params}`, request);
+        places = data.features.map(({ properties: p, geometry }) => {
+          const [lng, lat] = geometry.coordinates;
+          const street = [p.housenumber, p.street].filter(Boolean).join(" ");
+          const detail = [...new Set([street, p.district, p.city || p.state].filter(Boolean))].join(", ");
+          return { name: p.name || street, detail, lat, lng, type: p.osm_value || p.type };
+        });
+      } else {
+        const delay = 1000 - (Date.now() - lastNominatimRequest);
+        if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+        request.signal.throwIfAborted();
+        lastNominatimRequest = Date.now();
+        const params = new URLSearchParams({ q: query, format: "jsonv2", bounded: "1", limit: "6",
+          viewbox: `${west},${north},${east},${south}`, countrycodes: "vn", "accept-language": "zh-CN,vi,en" });
+        const data = await fetchSearchJson(`https://nominatim.openstreetmap.org/search?${params}`, request);
+        places = data.map(p => ({
+          name: p.name || p.display_name.split(",")[0], detail: p.display_name,
+          lat: Number(p.lat), lng: Number(p.lon), type: p.type,
+        }));
+      }
+      return places.filter(p => p.name && p.lat >= south && p.lat <= north && p.lng >= west && p.lng <= east)
+        .map(p => ({ ...p, provider, badge: "全城", open: () => showExternalPlace({ ...p, provider }) }));
+    }
+
+    async function searchCity(explicit) {
+      const entered = searchInput.value.trim();
+      if (entered.length < 2) { renderSearch("请输入至少两个字符"); return; }
+      cancelCitySearch();
+      const request = new AbortController();
+      searchRequest = request;
+      const query = geocoderAliases[entered] || entered;
+      remoteMatches = [];
+      renderSearch("正在搜索胡志明市…");
+      try {
+        let failed = false;
+        // Public Nominatim is used only for submitted searches, never for autocomplete.
+        for (const provider of explicit ? ["Photon", "Nominatim"] : ["Photon"]) {
+          const key = `${provider}:${query.toLowerCase()}`;
+          try {
+            let places = searchCache.get(key);
+            if (!places) {
+              places = await geocodeCity(query, provider, request);
+              if (searchCache.size >= 100) searchCache.delete(searchCache.keys().next().value);
+              searchCache.set(key, places);
+            }
+            if (request.signal.aborted) return;
+            if (places.length) {
+              remoteMatches = places;
+              renderSearch("", provider);
+              return;
+            }
+          } catch {
+            if (request.signal.aborted) return;
+            failed = true;
+          }
+        }
+        renderSearch(failed ? "暂时无法获取全城结果，请重试。" :
+          explicit ? "暂无全城结果，可试试越南语或更完整的地址。" : "暂无即时结果，可按搜索继续查找。");
+      } finally {
+        if (searchRequest === request) searchRequest = null;
+      }
+    }
+
+    searchInput.addEventListener("input", e => {
+      if (e.isComposing) return;
+      map.closePopup();
+      updateLocalSearch();
+    });
+    searchInput.addEventListener("compositionend", () => {
+      map.closePopup();
+      updateLocalSearch();
+    });
+    searchInput.addEventListener("focus", updateLocalSearch);
+    searchInput.addEventListener("keydown", e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (selectedChoice >= 0) searchOptions.children[selectedChoice].click();
+        else searchCity(true);
+        return;
+      }
+      if (searchResults.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); closeSearch(); return; }
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || !searchChoices.length) return;
+      e.preventDefault();
+      if (selectedChoice >= 0) searchOptions.children[selectedChoice].setAttribute("aria-selected", "false");
+      selectedChoice = selectedChoice < 0 && e.key === "ArrowUp" ? searchChoices.length - 1 :
+        (selectedChoice + (e.key === "ArrowDown" ? 1 : -1) + searchChoices.length) % searchChoices.length;
+      const row = searchOptions.children[selectedChoice];
+      row.setAttribute("aria-selected", "true");
+      searchInput.setAttribute("aria-activedescendant", row.id);
+      row.scrollIntoView({ block: "nearest" });
+    });
+    document.getElementById("searchForm").addEventListener("submit", e => {
+      e.preventDefault();
+      searchCity(true);
+    });
+    searchClear.addEventListener("click", () => {
+      removeSearchPin();
+      searchInput.value = "";
+      closeSearch();
+      searchInput.focus();
+      searchClear.hidden = true;
+    });
+    document.addEventListener("pointerdown", e => {
+      if (!searchBox.contains(e.target)) closeSearch();
+    });
+    searchBox.addEventListener("focusout", e => {
+      if (e.relatedTarget && !searchBox.contains(e.relatedTarget)) closeSearch();
+    });
   </script>
 </body>
 </html>
