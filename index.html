@@ -2570,20 +2570,11 @@
       searchRequest = request;
       const query = geocoderAliases[entered] || entered;
       const normalized = normalizeSearch(query);
-      // Verified search-only OSM result, way 1225122777. Live providers can miss this name.
-      const greenRiver = {
-        name: "Chung cư Green River Quận 8", detail: "2225 Phạm Thế Hiển, Quận 8, Hồ Chí Minh",
-        lat: 10.7328847, lng: 106.6437662, type: "apartments", provider: "OpenStreetMap",
-      };
-      const places = ["green river", "green river quan 8", "chung cu green river", "chung cu green river quan 8"]
-        .includes(normalized) ? [greenRiver] : [];
+      const places = [];
       let completed = 0;
       let successes = 0;
       remoteMatches = [];
-      if (places.length) {
-        remoteMatches = places.map(place => ({ ...place, badge: "全城", open: () => showExternalPlace(place) }));
-      }
-      renderSearch("正在搜索胡志明市…", places.length ? osmLink : "");
+      renderSearch("正在搜索胡志明市…");
 
       // The public Nominatim endpoint permits submitted searches only.
       const providers = explicit ? ["Photon", "Esri", "Nominatim"] : ["Photon", "Esri"];
