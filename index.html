@@ -256,6 +256,16 @@
       background: #f4f7fa; border-left: 3px solid var(--c, #0b6e99);
       font-size: 12px; line-height: 1.45; color: #24303c;
     }
+    .property-popup .leaflet-popup-content { overflow-y: auto; }
+    .popup-rent { margin-top: 7px; padding-top: 6px; border-top: 1px solid #e2e8f0; }
+    .popup-rent-title { display: block; margin-bottom: 3px; }
+    .popup-rent-row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 5px; font-size: 12px; }
+    .popup-rent small, .popup-rent blockquote { color: #667; font-size: 11px; line-height: 1.4; }
+    .popup-rent small { white-space: nowrap; }
+    .popup-rent-note { color: #667; font-size: 11px; line-height: 1.4; margin-top: 4px; }
+    .popup-rent details { margin-top: 4px; font-size: 11px; }
+    .popup-rent summary { cursor: pointer; }
+    .popup-rent blockquote { margin: 4px 0 4px 4px; padding-left: 7px; border-left: 2px solid #e2e8f0; overflow-wrap: anywhere; white-space: pre-wrap; }
     .popup-source { display: inline-block; margin-top: 5px; font-size: 11px; }
     .popup-near {
       margin: 7px 0 0; padding-top: 6px; border-top: 1px dashed #d8dee6;
@@ -1660,6 +1670,375 @@
       "cardinal-court": { years: [2023], phase: "首批", dev: "富美兴 Phú Mỹ Hưng", intro: "位于富美兴商贸区，附近有半月湖、Crescent Mall 和 FV 医院。", source: "https://phumyhung.vn/su-kien/ban-giao-can-ho-cardinal-court/" },
     };
 
+    const RENT_INFO = {
+      "golden-river": {
+        b1: [19, 25, "r"],
+        b2: [25, 35, "r"],
+        b3: [37, 70, "r"],
+        q: [
+          "1PN: Thuê 20–22tr / 2PN: Thuê 26–35tr / 3PN: Thuê 37–60tr",
+          "Full NT 1BR: 19–25tr / 2BR: 25–35tr / 3BR: 40–70tr",
+        ],
+      },
+      "the-marq": {
+        b1: [25, 32, "r"],
+        b2: [38, 42, "r"],
+        b3: [65, 65, "s"],
+        q: [
+          "1PN 51m² 32 triệu, 48m² 28tr, căn rẻ nhất 25tr / 2PN 72m² 42 triệu, căn rẻ nhất 38tr / 3PN 108m² 65 triệu",
+        ],
+      },
+      "grand-marina": {
+        b1: [35, 70, "r"],
+        b2: [50, 120, "r"],
+        b3: [101, 180, "r"],
+        q: [
+          "1PN: Thuê 40–70tr / 2PN: Thuê 70–120tr / 3PN: Thuê 140–180tr",
+          "Sea: 1PN 45tr, 2PN 65tr, 3PN 120tr · Lake: 1PN 35tr, 2PN 50tr, 3PN 101tr",
+        ],
+      },
+      "the-opera": {
+        b1: [32, 32, "f"],
+        b2: [45, 60, "r"],
+        b3: [75, 75, "f"],
+        q: [
+          "GIỎ HÀNG THE OPERA RESIDENCE (THÁNG 11/2026) 1PN: Thuê từ 32 triệu / 2PN: Thuê từ 45 triệu / 3PN: Thuê từ 75 triệu",
+        ],
+      },
+      "the-galleria": {
+        b1: [28, 28, "f"],
+        b2: [38, 38, "f"],
+        b3: [55, 86, "r"],
+        q: [
+          "BẢNG GIÁ THE GALLERIA RESIDENCE (T10/2026) 1PN: Thuê từ 28TR / 2PN: Thuê từ 38TR / 3PN: Thuê từ 55TR",
+        ],
+      },
+      "the-crest": {
+        b1: null,
+        b2: [48, 65, "r"],
+        b3: [90, 185, "r"],
+        q: [
+          "Giỏ hàng The Crest Residence (Tháng 12/2026) 2PN (84–100m²): Thuê 50–65 triệu / 3PN (129–152m²): Thuê 90–185 triệu",
+        ],
+      },
+      "empire-city": {
+        b1: [23, 30, "r"],
+        b2: [29, 50, "r"],
+        b3: [45, 85, "r"],
+        q: [
+          "EMPIRE CITY 1PN: Thuê 23–30 triệu / 2PN: Thuê 29–50 triệu / 3PN: Thuê 45–85 triệu",
+        ],
+      },
+      "the-river-thu-thiem": {
+        b1: [25, 33, "r"],
+        b2: [37, 40, "r"],
+        b3: [55, 65, "r"],
+        q: [
+          "GIÁ THUÊ THAM KHẢO 1PN: 25–33 triệu / 2PN: 37–40 triệu / 3PN: 55–65 triệu",
+        ],
+      },
+      "zeit-river": {
+        b1: [25, 28, "r"],
+        b2: [35, 47, "r"],
+        b3: [80, 80, "f"],
+        q: [
+          "GIÁ THUÊ THAM KHẢO: 1PN: từ 25 triệu / 2PN: từ 35 triệu / 3PN: từ 80 triệu",
+        ],
+      },
+      "new-city": {
+        b1: null,
+        b2: [19, 19, "s"],
+        b3: [33, 33, "s"],
+        q: [
+          "2PN 75m² FULL NỘI THẤT GIÁ THUÊ: 19 TRIỆU",
+          "3PN 133m² FULL NỘI THẤT GIÁ THUÊ: 33TR",
+        ],
+      },
+      "the-sun-avenue": {
+        b1: [10, 16, "r"],
+        b2: [15, 15, "s"],
+        b3: [20, 20, "s"],
+        q: [
+          "1PN Giá thuê: 10–15 TRIỆU / 2PN Full nội thất: 15 TRIỆU / 3PN Full nội thất: 20 TRIỆU",
+        ],
+      },
+      "diamond-island": {
+        b1: [17.5, 17.5, "s"],
+        b2: [26, 27, "r"],
+        b3: null,
+        q: [
+          "2PN 72m² GIÁ THUÊ: 26.000.000 VNĐ/THÁNG",
+          "2PN Giá thuê: 27 triệu/tháng",
+        ],
+      },
+      "feliz-en-vista": {
+        b1: [18, 18.5, "r"],
+        b2: null,
+        b3: null,
+        q: [
+          "FELIZ EN VISTA – 1PN | FULL NT | 18 TRIỆU/THÁNG",
+        ],
+      },
+      "one-verandah": {
+        b1: [17, 17.5, "r"],
+        b2: null,
+        b3: null,
+        q: [
+          "1PN 56m² Giá thuê: 17 triệu/tháng. Chưa bao gồm phí quản lý",
+        ],
+      },
+      "vista-verde": {
+        b1: [16, 16, "s"],
+        b2: null,
+        b3: null,
+        q: [
+          "VISTA VERDE – 1PN FULL NỘI THẤT Giá thuê: 16 triệu/tháng",
+        ],
+      },
+      "victoria-village": {
+        b1: [12, 16, "r"],
+        b2: [14, 26, "r"],
+        b3: [15, 29, "r"],
+        q: [
+          "1PN+ 55m²: 12–16 triệu • 2PN 65–73m²: 14–26 triệu • 3PN 88–95m²: 15–29 triệu",
+        ],
+      },
+      "lumiere-riverside": {
+        b1: [28, 32, "r"],
+        b2: [35, 45, "r"],
+        b3: [50, 65, "r"],
+        q: [
+          "GIỎ HÀNG LUMIÈRE RIVERSIDE – THÁNG 12/2026 1PN: 28–32 triệu; 2PN: 35–45 triệu; 3PN: 50–65 triệu",
+        ],
+      },
+      "masteri-thao-dien": {
+        b1: [17, 17, "f"],
+        b2: [19, 38, "r"],
+        b3: [28, 32, "r"],
+        q: [
+          "1PN 50m² cho thuê từ 17 triệu. 2PN 70–74m² từ 19–20 triệu. 3PN 95–100m² từ 28–32 triệu",
+          "2PN 73.83m² full nội thất 38 triệu",
+        ],
+      },
+      "masteri-an-phu": {
+        b1: [18, 23, "r"],
+        b2: [21, 28, "r"],
+        b3: [32, 40, "r"],
+        q: [
+          "1PN: 18tr – 23tr / 2PN: 23tr – 28tr / 3PN: 32 – 40tr",
+        ],
+      },
+      "the-estella": {
+        b1: null,
+        b2: [28, 29, "r"],
+        b3: [40, 50, "r"],
+        q: [
+          "2PN 104m² thuê 28–29 triệu. 3PN 148m² thuê 40–50 triệu (11/2026)",
+        ],
+      },
+      "estella-heights": {
+        b1: [28.5, 28.5, "s"],
+        b2: [40, 40, "s"],
+        b3: [66, 66, "s"],
+        q: [
+          "2PN 89m² GIÁ THUÊ: 40 TRIỆU (Chưa bao gồm phí quản lý)",
+          "Duplex 3PN 122m² Giá thuê 66 Triệu",
+        ],
+      },
+      "saigon-royal": {
+        b1: [15, 17, "r"],
+        b2: [18, 30, "r"],
+        b3: [33, 35, "r"],
+        q: [
+          "Studio 35m² 15 triệu · 43m² 17 triệu · 2PN 56m² 21 triệu · 2PN 86m² 30 triệu · 3PN 105m² 35 triệu · 3PN 116m² 33 triệu",
+        ],
+      },
+      "icon-56": {
+        b1: [16, 16, "s"],
+        b2: [19, 19, "s"],
+        b3: [23, 23, "s"],
+        q: [
+          "50m² 1PN 16 triệu / 80m² 2PN 19 triệu / 90m² 3PN 23 triệu",
+        ],
+      },
+      "millennium": {
+        b1: null,
+        b2: [19, 19, "s"],
+        b3: null,
+        q: [
+          "80m² 2PN 2WC Full nội thất Giá 19tr/tháng, không bao phí",
+        ],
+      },
+      "the-goldview": {
+        b1: null,
+        b2: [17, 17, "s"],
+        b3: null,
+        q: [
+          "70m² 2PN 1WC Full nội thất Giá 17tr/tháng",
+        ],
+      },
+      "landmark-81": {
+        b1: [18, 22, "r"],
+        b2: [23, 30, "r"],
+        b3: [32, 45, "r"],
+        q: [
+          "1PN: 18–22 triệu / 2PN: 23–30 triệu / 3PN: 32–45 triệu / 4PN: 55–80 triệu",
+        ],
+        note: "Vinhomes Central Park 整体参考",
+      },
+      "sunwah-pearl": {
+        b1: null,
+        b2: [35, 35, "s"],
+        b3: null,
+        q: [
+          "CHO THUÊ CĂN HỘ 2PN – SUNWAH PEARL Giá thuê: 35 triệu/tháng",
+        ],
+      },
+      "saigon-pearl": {
+        b1: null,
+        b2: [20, 25, "r"],
+        b3: [30, 40, "r"],
+        q: [
+          "2PN Sapphire 90m² từ 20–25 triệu · Ruby 22–23 · Topaz 23–25 · 3PN 137–152m² từ 30–35 · 3PN Sapphire 141m² từ 40",
+        ],
+      },
+      "sunrise-city": {
+        b1: [14, 16, "r"],
+        b2: [14, 20, "r"],
+        b3: null,
+        q: [
+          "Bảng giá cho thuê full nội thất: 1PN | 14–16 triệu",
+          "Golden Star 2PN 69m² 14–15 triệu · Florita 2PN 75m² 15–16 triệu · Sunrise City View 2PN 78m² 20 triệu",
+        ],
+      },
+      "eco-green": {
+        b1: [14, 14, "s"],
+        b2: [14, 20, "r"],
+        b3: [18, 30, "r"],
+        q: [
+          "[THÁNG 11/2026] BẢNG GIÁ THUÊ: 1PN+ (Full NT): 14 triệu • 2PN (NTCB): 14–15, (Full NT): 16–20 • 3PN (NTCB): 18–20, (Full NT): 22–30",
+        ],
+      },
+      "sunshine-sky-city": {
+        b1: null,
+        b2: [17, 17, "s"],
+        b3: null,
+        q: [
+          "75m² 2PN Full nội thất Giá thuê: 17 triệu/tháng",
+        ],
+      },
+      "sky-garden": {
+        b1: null,
+        b2: [19, 19, "s"],
+        b3: [30, 30, "s"],
+        q: [
+          "2PN Full NT Sky Garden 19 triệu",
+          "SKY GARDEN 3 – 3PN 71m² 30 TRIỆU",
+        ],
+      },
+      "celesta-rise": {
+        b1: [14, 14, "s"],
+        b2: [16, 18, "r"],
+        b3: null,
+        q: [
+          "1PN Full nội thất – 14 triệu; 2PN Full nội thất – 16–18 triệu; căn sân vườn 23 triệu",
+        ],
+      },
+      "sunrise-riverside": {
+        b1: null,
+        b2: [18, 18, "s"],
+        b3: null,
+        q: [
+          "SUNRISE RIVERSIDE – 2PN 83m² | 18 TRIỆU/THÁNG",
+        ],
+      },
+      "saigon-south": {
+        b1: null,
+        b2: [18, 19.5, "r"],
+        b3: [18, 18, "f"],
+        q: [
+          "SAIGON SOUTH RESIDENCES – 2PN 71m² 19,5 TRIỆU; còn nhiều căn 2PN – 3PN giá từ 18 triệu",
+        ],
+      },
+      "skyline": {
+        b1: null,
+        b2: null,
+        b3: [19, 19, "s"],
+        q: [
+          "3PN AN GIA SKYLINE 107m² FULL NỘI THẤT GIÁ: 19 TR",
+        ],
+      },
+      "sky-89": {
+        b1: [14, 14, "s"],
+        b2: null,
+        b3: [22, 22, "s"],
+        q: [
+          "SKY 89 1PN 55m² 14 TRIỆU",
+          "3PN 113m² Full nội thất Giá thuê: 22 triệu",
+        ],
+      },
+      "river-panorama": {
+        b1: null,
+        b2: [11, 14, "r"],
+        b3: [17, 17, "s"],
+        q: [
+          "2PN 55m² FULL NỘI THẤT 14 TRIỆU · 2PN NỘI THẤT CƠ BẢN 11 TR",
+          "3PN 114m² NỘI THẤT CƠ BẢN 17 TRIỆU",
+        ],
+      },
+      "riviera-point": {
+        b1: [20, 20, "f"],
+        b2: [25, 32, "r"],
+        b3: [35, 50, "r"],
+        q: [
+          "1PN Full nội thất: từ 20 triệu / 2PN: 25–32 triệu / 3PN: 35–50 triệu",
+        ],
+      },
+      "riverside-residence": {
+        b1: null,
+        b2: [16, 16, "s"],
+        b3: [50, 50, "s"],
+        q: [
+          "2PN 89m² Giá thuê: 16 triệu",
+          "3PN 178m² Giá thuê: 50 triệu",
+        ],
+      },
+      "scenic-valley": {
+        b1: null,
+        b2: [17.5, 19, "r"],
+        b3: null,
+        q: [
+          "SCENIC VALLEY – 2PN 80m² GIÁ THUÊ: 19 TRIỆU",
+          "71m² 2PN giá 17,5tr",
+        ],
+      },
+      "midtown": {
+        b1: null,
+        b2: [30, 30, "s"],
+        b3: null,
+        q: [
+          "2PN THE PEAK MIDTOWN 80m² full nội thất Giá thuê: 30 triệu",
+        ],
+      },
+      "the-antonia": {
+        b1: null,
+        b2: [26, 26, "s"],
+        b3: null,
+        q: [
+          "2PN The Antonia 81m² Giá thuê 26 triệu",
+        ],
+      },
+      "the-ascentia": {
+        b1: [26, 26, "s"],
+        b2: [22, 26, "r"],
+        b3: null,
+        q: [
+          "1PN + 1 phòng làm việc 55m² Full nội thất 26 triệu",
+          "75m² 2PN Rental Price: 22 triệu",
+        ],
+      },
+    };
+
     const PROPERTIES = [
       // 一郡
       { id: "golden-river", g: "d1", name: "Golden River", sub: "Vinhomes Golden River (Ba Son)", addr: "2 Tôn Đức Thắng, Bến Nghé, Quận 1",
@@ -1925,6 +2304,7 @@
         popup.options.maxWidth = Math.min(300, right - left - 48);
         popup.options.maxHeight = Math.max(100, Math.floor((bottom - top) * 0.49) - 54);
         popup.update();
+        popup.getElement().querySelector(".leaflet-popup-content").style.maxHeight = `${popup.options.maxHeight}px`;
 
         // Reserve room for the measured popup above the site's northern edge.
         const anchorPoint = map.latLngToContainerPoint(anchor);
@@ -1971,6 +2351,40 @@
       }
     }
 
+    function propertyRentHtml(rent) {
+      const disclaimer = '<div class="popup-rent-note">注：以上价格整理自 Facebook 小区群中介帖（2026年9–12月），仅供大概参考，实际租金以房东报价为准，解释权归房东所有。</div>';
+      if (!rent) {
+        return `<section class="popup-rent"><strong>租金参考：</strong><small>暂无数据</small>${disclaimer}</section>`;
+      }
+
+      const formatWan = value => (value * 100).toLocaleString("en-US");
+      const row = (label, price) => {
+        if (!price) return `<div class="popup-rent-row">${label}：<small>暂无数据</small></div>`;
+        const [lo, hi, kind] = price;
+        const isRange = kind === "r" && lo !== hi;
+        const wan = isRange ? `${formatWan(lo)}万–${formatWan(hi)}万` : `${formatWan(lo)}万`;
+        const trieu = isRange ? `${lo}–${hi}` : lo;
+        const suffix = kind === "f" ? " 起" : "";
+        const sample = kind === "s" ? "<small>单套挂牌</small>" : "";
+        return `<div class="popup-rent-row"><span>${label}：${wan} ₫${suffix}</span><small>${trieu} triệu${suffix}</small>${sample}</div>`;
+      };
+
+      const escapeText = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      const note = rent.note ? `<div class="popup-rent-note">${escapeText(rent.note)}</div>` : "";
+      return `<section class="popup-rent">
+        <strong class="popup-rent-title">租金参考（月租）</strong>
+        ${row("一房", rent.b1)}
+        ${row("二房", rent.b2)}
+        ${row("三房", rent.b3)}
+        ${note}
+        <details>
+          <summary>原帖摘录（Facebook 小区群）</summary>
+          ${rent.q.map(quote => `<blockquote lang="vi">${escapeText(quote)}</blockquote>`).join("")}
+        </details>
+        ${disclaimer}
+      </section>`;
+    }
+
     for (const p of PROPERTIES) {
       const grp = GROUP_MAP[p.g];
       const icon = L.divIcon({
@@ -2012,7 +2426,8 @@
         </table>
         ${nearBox}
         ${sourceLink}
-      </div>`, { maxWidth: 300, autoPan: false });
+        ${propertyRentHtml(RENT_INFO[p.id])}
+      </div>`, { className: "property-popup", maxWidth: 300, autoPan: false });
       const item = { p, grp, marker, lblMarker: null, wPx: 0, hPx: IS_MOBILE ? 27 : 24 };
       marker.on("popupopen", e => {
         if (cancelJump) cancelJump();
