@@ -456,7 +456,7 @@
         <label><input type="checkbox" id="togDistricts" checked /> 旧城区各郡</label>
         <label><input type="checkbox" id="togWards" /> 第 2 郡坊界</label>
         <label><input type="checkbox" id="togRural" /> 外围五县（浅色）</label>
-        <label><input type="checkbox" id="togNeighbours" checked /> 平阳 / 同奈 行政区</label>
+        <label><input type="checkbox" id="togNeighbours" /> 平阳 / 同奈 行政区</label>
         <label><input type="checkbox" id="togAirport" checked /> 新山一机场</label>
         <label><input type="checkbox" id="togLongThanh" checked />
           <span class="swatch airport-swatch" aria-hidden="true"></span> 新龙城国际机场
@@ -1282,6 +1282,7 @@
     fitUrban();
 
     // GeoNames city reference points. Measure from Bến Thành Market in District 1.
+    const cityCentreLayer = L.layerGroup();
     const cityCentres = [
       { province: "dong-nai", name: "同奈市中心", zh: "边和", vi: "Biên Hòa", point: [10.94469, 106.82432],
         direction: "bottom", intro: "旧同奈省省会，位于同奈河畔，可游览镇边文庙和阮文治河滨公园。" },
@@ -1300,9 +1301,15 @@
       }).bindTooltip(title, {
         permanent: true, direction: city.direction, offset: [0, city.direction === "top" ? -17 : 17],
         className: "city-centre-label", opacity: 1,
-      }).addTo(map);
-      marker.getElement().style.setProperty("--city-color", color);
-      marker.getTooltip().getElement().style.setProperty("--city-color", color);
+      });
+      const paint = () => {
+        const el = marker.getElement(); if (el) el.style.setProperty("--city-color", color);
+        const tt = marker.getTooltip() && marker.getTooltip().getElement();
+        if (tt) tt.style.setProperty("--city-color", color);
+      };
+      marker.on("add", () => { paint(); requestAnimationFrame(paint); setTimeout(paint, 0); });
+      marker.on("tooltipopen", paint);
+      cityCentreLayer.addLayer(marker);
       const km = Math.round(marker.getLatLng().distanceTo([10.7725, 106.6980]) / 1000);
       marker.bindPopup(`<div class="popup"><h3>${city.name} · ${city.zh}</h3><div class="vi">${city.vi}</div>
         <div class="popup-intro">距胡志明市第 1 郡滨城市场约 ${km} 公里（直线）。${city.intro}</div>
@@ -1327,6 +1334,10 @@
     const togNeighbours = document.getElementById("togNeighbours");
     const togLongThanh = document.getElementById("togLongThanh");
 
+    function syncNeighbours() {
+      syncLayer(togNeighbours, neighbourLayer);
+      syncLayer(togNeighbours, cityCentreLayer);
+    }
     function syncLayer(box, layer) {
       if (box.checked) {
         if (!map.hasLayer(layer)) layer.addTo(map);
@@ -1343,7 +1354,7 @@
     togRural.addEventListener("change", () => syncLayer(togRural, ruralLayer));
     togAirport.addEventListener("change", () => syncLayer(togAirport, airport));
 
-    togNeighbours.addEventListener("change", () => syncLayer(togNeighbours, neighbourLayer));
+    togNeighbours.addEventListener("change", () => syncNeighbours());
     togLongThanh.addEventListener("change", () => syncLayer(togLongThanh, longThanhLayer));
     document.getElementById("btnLongThanh").addEventListener("click", jumpToLongThanh);
     document.getElementById("btnUrban").addEventListener("click", () => {
@@ -1355,7 +1366,7 @@
       togRural.checked = true;
       syncLayer(togRural, ruralLayer);
       togNeighbours.checked = true;
-      syncLayer(togNeighbours, neighbourLayer);
+      syncNeighbours();
       await neighboursReady;
       fitAll();
     });
@@ -2378,7 +2389,10 @@
 
     for (const { name, zh, vi, marker } of cityCentres) {
       indexPlace(`${name} · ${zh}`, vi, "市中心", [name, zh, vi],
-        () => showSearchLocation(marker.getLatLng(), 15, () => marker.openPopup()));
+        () => {
+          if (!togNeighbours.checked) { togNeighbours.checked = true; syncNeighbours(); }
+          showSearchLocation(marker.getLatLng(), 15, () => marker.openPopup());
+        });
     }
 
     const neighboursReady = fetch("./vn_neighbours.geojson").then(response => {
@@ -2386,14 +2400,14 @@
       return response.json();
     }).then(data => {
       neighbourLayer.addData(data);
-      syncLayer(togNeighbours, neighbourLayer);
+      syncNeighbours();
       neighbourLayer.eachLayer(layer => {
         const p = layer.feature.properties;
         if (p.outline) return;
         const target = LABELS.find(label => label.layer === layer).anchor;
         indexPlace(p.name_zh, `${p.name_vi} · ${p.parent_zh}`, "行政区", [p.name_vi], () => {
           togNeighbours.checked = true;
-          syncLayer(togNeighbours, neighbourLayer);
+          syncNeighbours();
           const zoom = Math.min(14, map.getBoundsZoom(layer.getBounds(), false, [90, 155]));
           showSearchLocation(target, zoom, () => layer.openPopup(target));
         });
