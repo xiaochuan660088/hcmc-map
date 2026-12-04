@@ -421,8 +421,56 @@
     .search-pin { background: #6633a6; border: 3px solid white; border-radius: 50% 50% 50% 0;
       box-shadow: 0 2px 8px #0006; transform: rotate(-45deg); width: 25px; height: 25px; }
     .search-pin::after { content: ""; display: block; margin: 6px; width: 7px; height: 7px; background: white; border-radius: 50%; }
+    .budget-toggle, .budget-card button, .budget-card input, .budget-card select {
+      font: inherit; color: inherit; border: 1px solid #dbe3ec; border-radius: 8px;
+      background: #fff; min-height: 36px; padding: 5px 9px;
+    }
+    .budget-toggle, .budget-card button { cursor: pointer; }
+    .map-search .budget-toggle {
+      margin-top: 6px; background: #075c9b; border-color: #075c9b; color: #fff;
+      font-size: 13px; font-weight: 700; box-shadow: 0 3px 12px #172c4530;
+    }
+    .budget-card {
+      position: absolute; z-index: 1002; top: 104px; left: max(372px, calc(50% - 200px));
+      width: 360px; box-sizing: border-box; max-height: min(50dvh, calc(100dvh - 120px));
+      overflow: auto; overscroll-behavior: contain; padding: 12px;
+      border: 1px solid #dbe3ec; border-radius: 14px; background: #fff;
+      color: var(--ink); box-shadow: 0 6px 24px #172c4540; font-size: 14px;
+    }
+    .map-search { z-index: 1003; }
+    .budget-card header, .budget-actions, .budget-options, .budget-fields {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .budget-card header { justify-content: space-between; margin-bottom: 8px; }
+    .budget-card h2 { margin: 0; font-size: 17px; }
+    .budget-card button[aria-pressed="true"], .budget-card .budget-submit {
+      background: #075c9b; border-color: #075c9b; color: #fff;
+    }
+    .budget-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 8px 0; }
+    .budget-fields input { flex: 1; min-width: 0; font-size: 16px; box-sizing: border-box; }
+    .budget-options { flex-wrap: wrap; justify-content: space-between; }
+    .budget-options select { font-size: 16px; }
+    .budget-status { margin: 8px 0 4px; font-weight: 700; }
+    .budget-card .budget-result {
+      display: block; width: 100%; padding: 7px 4px; text-align: left;
+      border: 0; border-top: 1px solid #edf1f5; border-radius: 0;
+    }
+    .budget-card .budget-result:hover { background: #edf6ff; }
+    .budget-result strong { overflow-wrap: anywhere; }
+    .budget-result small { color: #475569; }
+    .budget-tag { display: inline-block; background: #e8edf6; padding: 2px 5px; border-radius: 5px; }
+    .budget-note { margin: 6px 0 0; color: #475569; font-size: 12px; }
+    .prop-marker.budget-match .prop-pin::after {
+      content: ""; position: absolute; z-index: 2; pointer-events: none;
+      top: 2px; left: 3px; width: 26px; height: 26px; box-sizing: border-box;
+      border-radius: 50%; box-shadow: 0 0 0 2px #ffda63, 0 0 9px 3px #ffce48;
+    }
     @media (max-width: 760px) {
       .map-search { top: max(10px, env(safe-area-inset-top)); left: 58px; right: 62px; width: auto; }
+      .budget-card {
+        top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+        width: auto; max-height: 48dvh;
+      }
     }
     @media (max-width: 640px) {
       .leaflet-top.leaflet-right .leaflet-control-layers-expanded { margin-top: 64px; }
@@ -442,11 +490,53 @@
       <button type="button" class="search-clear" id="searchClear" aria-label="清除搜索和定位标记" hidden>×</button>
       <button type="submit" class="search-submit">搜索</button>
     </form>
+    <button type="button" class="budget-toggle" id="budgetToggle" aria-controls="budgetCard" aria-expanded="false">💰 按预算找房</button>
     <div class="search-results" id="searchResults" hidden>
       <div id="searchOptions" role="listbox" aria-label="搜索结果"></div>
       <div class="search-status" id="searchStatus" role="status" hidden></div>
     </div>
   </div>
+  <section class="budget-card" id="budgetCard" aria-labelledby="budgetTitle" hidden>
+    <header>
+      <h2 id="budgetTitle">按预算找房</h2>
+      <div class="budget-actions">
+        <button type="button" id="budgetClear">清除</button>
+        <button type="button" id="budgetClose" aria-label="关闭预算找房">×</button>
+      </div>
+    </header>
+    <form id="budgetForm">
+      <label for="budgetAmount">每月预算（万越南盾）</label>
+      <div class="budget-fields">
+        <input id="budgetAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 1500" required>
+        <button type="submit" class="budget-submit">找房</button>
+      </div>
+      <div class="budget-presets">
+        <button type="button" data-budget="1000" aria-pressed="false">1000万</button>
+        <button type="button" data-budget="1500" aria-pressed="false">1500万</button>
+        <button type="button" data-budget="2000" aria-pressed="false">2000万</button>
+        <button type="button" data-budget="2700" aria-pressed="false">2700万</button>
+        <button type="button" data-budget="3500" aria-pressed="false">3500万</button>
+        <button type="button" data-budget="5000" aria-pressed="false" title="以 5000 万为预算，可手动调高">5000万+</button>
+      </div>
+      <div class="budget-options">
+        <label>户型 <select id="budgetBedrooms">
+          <option value="1">一房</option>
+          <option value="2">二房</option>
+          <option value="3">三房</option>
+          <option value="any" selected>不限</option>
+        </select></label>
+        <label>浮动 <select id="budgetTolerance">
+          <option value="10">±10%</option>
+          <option value="15" selected>±15%</option>
+          <option value="25">±25%</option>
+        </select></label>
+      </div>
+    </form>
+    <div id="budgetStatus" class="budget-status" role="status" hidden></div>
+    <div id="budgetResults"></div>
+    <p id="budgetMissing" class="budget-note" hidden></p>
+    <p class="budget-note">价格整理自 Facebook 小区群中介帖，仅供大概参考，实际以房东报价为准，解释权归房东所有。</p>
+  </section>
   <aside class="panel" id="panel">
     <button class="collapse-btn" id="collapseBtn" title="折叠/展开" aria-label="折叠面板">▾</button>
     <h1 id="panelTitle">小川胡志明地图</h1>
@@ -2235,7 +2325,12 @@
     let activeItem = null;
     let activeSite = null;
     let cancelJump;
+    let budgetMatches = null;
     const PIN_W = 32, PIN_H = 40, PIN_ANCHOR_Y = 36;
+
+    function propertyZIndex(item) {
+      return budgetMatches?.has(item) ? 1200 : 500;
+    }
 
     function pinHtml(color, name) {
       return `<div class="prop-pin" style="--c:${color}" title="${name}"><span class="prop-halo" aria-hidden="true"></span>${PIN_SVG}</div>`;
@@ -2332,7 +2427,7 @@
       if (activeItem && activeItem !== item) {
         const prev = activeItem.marker.getElement();
         if (prev) prev.classList.remove("is-active", "is-bounce");
-        activeItem.marker.setZIndexOffset(500);
+        activeItem.marker.setZIndexOffset(propertyZIndex(activeItem));
       }
       if (!item && activeSite) {
         activeSite.remove();
@@ -2662,8 +2757,11 @@
         if (!map.hasLayer(propLabelLayer)) propLabelLayer.addTo(map);
         const baseR = IS_MOBILE ? 56 : 52;
         const radius = z >= 16 ? 16 : z >= 15 ? Math.round(baseR * 0.62) : z >= 14 ? Math.round(baseR * 0.88) : baseR;
-        const groups = clusterItems(PROP_ITEMS.filter(item => item !== activeItem), radius);
         if (activeItem) singles.push(activeItem);
+        const inactive = PROP_ITEMS.filter(item => item !== activeItem);
+        // Keep individual pins visible while comparing prices, even at low zoom.
+        if (budgetMatches) singles.push(...inactive);
+        const groups = budgetMatches ? [] : clusterItems(inactive, radius);
         const pad = 4;
         for (const group of groups) {
           if (group.length === 1) {
@@ -2698,9 +2796,16 @@
 
       const singleSet = new Set(singles);
       for (const item of PROP_ITEMS) {
+        const matched = budgetMatches?.has(item);
+        const opacity = budgetMatches && !matched ? 0.25 : 1;
+        item.marker.setOpacity(opacity);
+        item.lblMarker.setOpacity(opacity);
         if (singleSet.has(item)) propLayer.addLayer(item.marker);
         else propLayer.removeLayer(item.marker);
+        item.marker.getElement()?.classList.toggle("budget-match", !!matched);
+        if (item !== activeItem) item.marker.setZIndexOffset(propertyZIndex(item));
       }
+      if (budgetMatches) singles.sort((a, b) => Number(budgetMatches.has(b)) - Number(budgetMatches.has(a)));
 
       const onCats = activePoiCats();
       const visiblePois = [];
@@ -3235,6 +3340,156 @@
     searchBox.addEventListener("focusout", e => {
       if (e.relatedTarget && !searchBox.contains(e.relatedTarget)) closeSearch();
     });
+
+    const budgetToggle = document.getElementById("budgetToggle");
+    const budgetCard = document.getElementById("budgetCard");
+    const budgetForm = document.getElementById("budgetForm");
+    const budgetAmount = document.getElementById("budgetAmount");
+    const budgetBedrooms = document.getElementById("budgetBedrooms");
+    const budgetTolerance = document.getElementById("budgetTolerance");
+    const budgetStatus = document.getElementById("budgetStatus");
+    const budgetResults = document.getElementById("budgetResults");
+    const budgetMissing = document.getElementById("budgetMissing");
+    const budgetPresets = budgetForm.querySelectorAll("[data-budget]");
+    const bedroomNames = { b1: "一房", b2: "二房", b3: "三房" };
+    const rentConfidence = { r: "价格表", s: "单套挂牌参考", f: "起价参考" };
+    const budgetFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+    L.DomEvent.disableClickPropagation(budgetCard);
+    L.DomEvent.disableScrollPropagation(budgetCard);
+
+    function showBudgetCard(open) {
+      budgetCard.hidden = !open;
+      budgetToggle.setAttribute("aria-expanded", String(open));
+      if (!open) budgetToggle.focus();
+    }
+
+    function findBudgetMatches(amount, bedrooms, tolerance) {
+      // Work in 万越南盾. One triệu is 100 万.
+      const min = amount * (100 - tolerance) / 100;
+      const max = amount * (100 + tolerance) / 100;
+      const matches = [];
+      let missing = 0;
+      for (const item of PROP_ITEMS) {
+        const rent = RENT_INFO[item.p.id] || {};
+        const keys = bedrooms === "any" ? Object.keys(rent).filter(key => /^b\d+$/.test(key)) : [`b${bedrooms}`];
+        const bands = keys.filter(key => rent[key]).map(key => {
+          const [lo, hi, kind] = rent[key];
+          const low = lo * (kind === "s" ? 90 : 100);
+          const high = kind === "f" ? lo * 130 : kind === "s" ? lo * 110 : hi * 100;
+          return { item, key, low, high, kind, distance: Math.abs((low + high) / 2 - amount) };
+        });
+        if (!bands.length) missing++;
+        const best = bands.filter(band => band.low <= max && band.high >= min)
+          .sort((a, b) => a.distance - b.distance)[0];
+        if (best) matches.push(best);
+      }
+      return { matches: matches.sort((a, b) => a.distance - b.distance), missing };
+    }
+
+    function updateBudgetUrl(amount) {
+      const url = new URL(location.href);
+      if (amount) {
+        url.searchParams.set("budget", amount);
+        url.searchParams.set("br", budgetBedrooms.value);
+        if (budgetTolerance.value !== "15") url.searchParams.set("tol", budgetTolerance.value);
+        else url.searchParams.delete("tol");
+      } else {
+        for (const key of ["budget", "br", "tol"]) url.searchParams.delete(key);
+      }
+      if (url.href !== location.href) history.replaceState(history.state, "", url);
+    }
+
+    function applyBudget(updateUrl = true) {
+      if (!budgetAmount.checkValidity()) return;
+      const amount = budgetAmount.valueAsNumber;
+      const { matches, missing } = findBudgetMatches(amount, budgetBedrooms.value, Number(budgetTolerance.value));
+      if (cancelJump) cancelJump();
+      map.closePopup();
+      budgetMatches = new Set(matches.map(({ item }) => item));
+      for (const preset of budgetPresets) {
+        preset.setAttribute("aria-pressed", String(Number(preset.dataset.budget) === amount));
+      }
+      budgetStatus.hidden = false;
+      budgetStatus.textContent = `找到 ${matches.length} 个小区`;
+      budgetMissing.hidden = !missing;
+      budgetMissing.textContent = `另有 ${missing} 个小区暂无该户型价格`;
+      budgetResults.replaceChildren(...matches.map(({ item, key, low, high, kind }) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "budget-result";
+        const name = document.createElement("strong");
+        name.textContent = item.p.name;
+        const district = document.createElement("small");
+        const bedroom = bedroomNames[key] || `${key.slice(1)}房`;
+        district.textContent = ` · ${item.grp.zh} · ${bedroom}`;
+        const price = document.createElement("div");
+        const band = low === high ? `${budgetFormat.format(low)}万` :
+          `${budgetFormat.format(low)}万–${budgetFormat.format(high)}万`;
+        const tag = document.createElement("small");
+        tag.className = "budget-tag";
+        tag.textContent = rentConfidence[kind];
+        price.append(`${band} ₫ `, tag);
+        row.append(name, district, price);
+        row.addEventListener("click", () => {
+          showBudgetCard(false);
+          jumpToProperty(item);
+        });
+        return row;
+      }));
+      budgetCard.scrollTop = 0;
+      if (updateUrl) updateBudgetUrl(amount);
+      if (matches.length && !togProperties.checked) {
+        togProperties.checked = true;
+        syncProperties();
+      } else {
+        refreshMapOverlays();
+      }
+      if (!matches.length) return;
+      const card = budgetCard.getBoundingClientRect();
+      const isSheet = window.matchMedia("(max-width: 760px)").matches;
+      const panelRight = document.getElementById("panel").getBoundingClientRect().right;
+      const padding = isSheet
+        ? { paddingTopLeft: [28, 112], paddingBottomRight: [28, window.innerHeight - card.top + 22] }
+        : { paddingTopLeft: [panelRight + 24, card.bottom + 44], paddingBottomRight: [32, 32] };
+      map.fitBounds(matches.map(({ item }) => item.marker.getLatLng()), { ...padding, maxZoom: 16 });
+    }
+
+    budgetToggle.addEventListener("click", () => showBudgetCard(budgetCard.hidden));
+    document.getElementById("budgetClose").addEventListener("click", () => showBudgetCard(false));
+    budgetCard.addEventListener("keydown", e => {
+      if (e.key === "Escape") showBudgetCard(false);
+    });
+    budgetForm.addEventListener("submit", e => {
+      e.preventDefault();
+      applyBudget();
+    });
+    for (const preset of budgetPresets) {
+      preset.addEventListener("click", () => {
+        budgetAmount.value = preset.dataset.budget;
+        applyBudget();
+      });
+    }
+    for (const selector of [budgetBedrooms, budgetTolerance]) {
+      selector.addEventListener("change", () => applyBudget());
+    }
+    document.getElementById("budgetClear").addEventListener("click", () => {
+      budgetMatches = null;
+      budgetForm.reset();
+      for (const preset of budgetPresets) preset.setAttribute("aria-pressed", "false");
+      budgetStatus.hidden = budgetMissing.hidden = true;
+      budgetResults.replaceChildren();
+      updateBudgetUrl();
+      refreshMapOverlays();
+    });
+
+    const budgetParams = new URLSearchParams(location.search);
+    if (budgetParams.has("budget")) {
+      budgetAmount.value = budgetParams.get("budget");
+      if (["1", "2", "3", "any"].includes(budgetParams.get("br"))) budgetBedrooms.value = budgetParams.get("br");
+      if (["10", "15", "25"].includes(budgetParams.get("tol"))) budgetTolerance.value = budgetParams.get("tol");
+      showBudgetCard(true);
+      applyBudget(false);
+    }
   </script>
 </body>
 </html>
