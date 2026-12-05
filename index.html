@@ -554,6 +554,7 @@
         <label><input type="checkbox" id="togPoiSchool" checked /> 国际学校</label>
         <label><input type="checkbox" id="togPoiHospital" /> 医院</label>
         <label><input type="checkbox" id="togPoiGym" /> CitiGym 健身房</label>
+        <label><input type="checkbox" id="togPoiNewGym" /> The New Gym 24h 健身房</label>
         <label><input type="checkbox" id="togDistricts" checked /> 旧城区各郡</label>
         <label><input type="checkbox" id="togWards" /> 第 2 郡坊界</label>
         <label><input type="checkbox" id="togRural" /> 外围五县（浅色）</label>
@@ -1551,6 +1552,11 @@
         togId: "togPoiGym",
         svg: `<svg viewBox="0 0 16 16" fill="#fff" aria-hidden="true"><rect x="1.5" y="5" width="2.2" height="6" rx=".6"/><rect x="3.5" y="6" width="1.4" height="4" rx=".4"/><rect x="4.9" y="7.25" width="6.2" height="1.5" rx=".6"/><rect x="11.1" y="6" width="1.4" height="4" rx=".4"/><rect x="12.3" y="5" width="2.2" height="6" rx=".6"/></svg>`,
       },
+      {
+        id: "newgym", zh: "The New Gym 24小时健身房", typeLabel: "The New Gym 24小时健身房", color: "#E11D48",
+        togId: "togPoiNewGym",
+        svg: `<svg viewBox="0 0 16 16" fill="#fff" aria-hidden="true"><path d="M1 2h2v7H1zm3 1h2v5H4zm2 2h4v1H6zm4-2h2v5h-2zm3-1h2v7h-2z"/><text x="8" y="15" font-family="sans-serif" font-size="7" font-weight="bold" text-anchor="middle">24</text></svg>`,
+      },
     ];
     const POI_TYPE_MAP = Object.fromEntries(POI_TYPES.map(t => [t.id, t]));
 
@@ -1604,6 +1610,21 @@
       { cat: "gym", name: "CitiGym Sunrise", sub: "CITIGYM Sunrise", addr: "23-25-27 Nguyễn Hữu Thọ, Phường Tân Hưng（旧第7郡）", note: "Nova Service / NovaGroup 旗下健身房；毗邻 Sunrise City", lat: 10.74272, lng: 106.70083, mapsName: "CITIGYM Sunrise, 23-25-27 Nguyễn Hữu Thọ, Ho Chi Minh City", hours: "周一至周五 06:00–23:00；周六周日 08:00–22:00", source: "https://citigym.asia/clb/citigym-sunrise" },
       { cat: "gym", name: "CitiGym Điện Biên Phủ", sub: "CITIGYM Điện Biên Phủ", addr: "526 Điện Biên Phủ, Phường Thạnh Mỹ Tây（旧平盛郡）", note: "Nova Service / NovaGroup 旗下健身房；旧平盛郡", lat: 10.80024, lng: 106.71494, mapsName: "CITIGYM Điện Biên Phủ, 526 Điện Biên Phủ, Ho Chi Minh City", hours: "周一至周五 06:00–23:00；周六周日 08:00–22:00", source: "https://citigym.asia/clb/citigym-dien-bien-phu" },
       { cat: "gym", name: "CitiGym Trường Chinh", sub: "CITIGYM Trường Chinh", addr: "Số 02 Trường Chinh, Phường Tây Thạnh（旧新富郡）", note: "Nova Service / NovaGroup 旗下健身房；旧新富郡", lat: 10.81566, lng: 106.63171, mapsName: "CITIGYM Trường Chinh, 02 Trường Chinh, Tân Phú, Ho Chi Minh City", hours: "周一至周五 06:00–23:00；周六周日 08:00–22:00", source: "https://citigym.asia/clb/citigym-truong-chinh" },
+
+      // The New Gym branches from the official branch map embeds.
+      {"cat": "newgym", "name": "The New Gym Lê Hồng Phong", "addr": "197C Lê Hồng Phong, Phường Chợ Quán (Quận 5 cũ)", "lat": 10.7590368, "lng": 106.6774321, "mapsName": "The New Gym Lê Hồng Phong, 197C Lê Hồng Phong, Phường Chợ Quán, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Lý Thường Kiệt", "addr": "299/7 Lý Thường Kiệt, Phường Phú Thọ (Quận 11 cũ)", "lat": 10.7761294, "lng": 106.6554781, "mapsName": "The New Gym Lý Thường Kiệt, 299/7 Lý Thường Kiệt, Phường Phú Thọ, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Nam Kỳ Khởi Nghĩa", "addr": "264 Nam Kỳ Khởi Nghĩa, Phường Xuân Hòa (Quận 3 cũ)", "lat": 10.7874044, "lng": 106.6867236, "mapsName": "The New Gym Nam Kỳ Khởi Nghĩa, 264 Nam Kỳ Khởi Nghĩa, Phường Xuân Hòa, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Cộng Hòa", "addr": "365 Cộng Hòa, Phường Tân Bình (Quận Tân Bình cũ)", "lat": 10.802222, "lng": 106.6420864, "mapsName": "The New Gym Cộng Hòa, 365 Cộng Hòa, Phường Tân Bình, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Quang Trung", "addr": "185–189 Quang Trung, Phường Gò Vấp (Quận Gò Vấp cũ)", "lat": 10.8282555, "lng": 106.6743347, "mapsName": "The New Gym Quang Trung, 185–189 Quang Trung, Phường Gò Vấp, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Điện Biên Phủ", "addr": "256 Điện Biên Phủ, Phường Xuân Hòa (Quận 3 cũ)", "lat": 10.7796006, "lng": 106.6866045, "mapsName": "The New Gym Điện Biên Phủ, 256 Điện Biên Phủ, Phường Xuân Hòa, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Ung Văn Khiêm", "addr": "58D Ung Văn Khiêm, Phường Thạnh Mỹ Tây (Bình Thạnh cũ)", "lat": 10.8078202, "lng": 106.71533, "mapsName": "The New Gym Ung Văn Khiêm, 58D Ung Văn Khiêm, Phường Thạnh Mỹ Tây, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Hậu Giang", "addr": "1068 Hậu Giang, Phường Phú Lâm (Quận 6 cũ)", "lat": 10.7456402, "lng": 106.6247425, "mapsName": "The New Gym Hậu Giang, 1068 Hậu Giang, Phường Phú Lâm, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Âu Cơ", "addr": "307–309 Âu Cơ, Phường Tân Phú (Quận Tân Phú cũ)", "lat": 10.7759626, "lng": 106.6469895, "mapsName": "The New Gym Âu Cơ, 307–309 Âu Cơ, Phường Tân Phú, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Nguyễn Chí Thanh", "addr": "332 Nguyễn Chí Thanh, Phường Diên Hồng (Quận 10 cũ)", "lat": 10.7597152, "lng": 106.6667944, "mapsName": "The New Gym Nguyễn Chí Thanh, 332 Nguyễn Chí Thanh, Phường Diên Hồng, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Nguyễn Thị Thập", "addr": "128 Nguyễn Thị Thập, Phường Tân Thuận (Quận 7 cũ)", "lat": 10.7382257, "lng": 106.7202228, "mapsName": "The New Gym Nguyễn Thị Thập, 128 Nguyễn Thị Thập, Phường Tân Thuận, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Phan Đăng Lưu", "addr": "181 Phan Đăng Lưu, Phường Cầu Kiệu (Phú Nhuận cũ)", "lat": 10.8001531, "lng": 106.6815244, "mapsName": "The New Gym Phan Đăng Lưu, 181 Phan Đăng Lưu, Phường Cầu Kiệu, Ho Chi Minh City", "hours": "24/7", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
+      {"cat": "newgym", "name": "The New Gym Biên Hòa", "addr": "316 Nguyễn Ái Quốc, Phường Tam Hiệp, Đồng Nai", "lat": 10.9625959, "lng": 106.8368209, "mapsName": "The New Gym Biên Hòa, 316 Nguyễn Ái Quốc, Phường Tam Hiệp, Đồng Nai", "hours": "每天 05:00–24:00（非24小时营业）", "source": "https://thenewgym.vn/he-thong-phong-tap/"},
     ];
 
     const poiLayer = L.layerGroup([], { attribution: '配套坐标 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
@@ -1673,7 +1694,7 @@
           ${poi.hours ? `<tr><td>营业时间</td><td>${poi.hours}</td></tr>` : ""}
           ${noteRow}
         </table>
-        ${googleMapsLink(poi.cat === "gym" ? poi.mapsName : `${poi.mapsName || poi.sub}, Ho Chi Minh City`)}
+        ${googleMapsLink((poi.cat === "gym" || poi.cat === "newgym") ? poi.mapsName : `${poi.mapsName || poi.sub}, Ho Chi Minh City`)}
         <a class="popup-source" href="${poi.source || `https://www.openstreetmap.org/${poi.osm}`}" target="_blank" rel="noopener noreferrer">${poi.source ? "资料来源" : "坐标来源"}</a>
         ${poi.photoSource ? `<a class="popup-source" href="${poi.photoSource}" target="_blank" rel="noopener noreferrer">图片来源</a>` : ""}
       </div>`, { maxWidth: 270, autoPan: false });
@@ -2832,8 +2853,8 @@
           occupied.push([pt.x - 16, pt.y - 37, pt.x + 16, pt.y + 3]);
         }
         for (const item of visiblePois) {
-          // Keep every CitiGym marker visible in the fitted overview.
-          if (item.poi.cat === "gym") continue;
+          // Keep every gym marker visible in the fitted overview.
+          if (item.poi.cat === "gym" || item.poi.cat === "newgym") continue;
           const pt = map.latLngToLayerPoint(item.marker.getLatLng());
           const box = [pt.x - 9, pt.y - 9, pt.x + 9, pt.y + 9];
           const hide = !item.marker.isPopupOpen() && occupied.some(other => overlaps(box, other));
@@ -2864,6 +2885,12 @@
     document.getElementById("togPoiGym").addEventListener("change", e => {
       if (e.target.checked) {
         const gymLocations = POI_ITEMS.filter(({ poi }) => poi.cat === "gym").map(({ marker }) => marker.getLatLng());
+        map.fitBounds(gymLocations, { ...panelPad(), maxZoom: 13 });
+      }
+    });
+    document.getElementById("togPoiNewGym").addEventListener("change", e => {
+      if (e.target.checked) {
+        const gymLocations = POI_ITEMS.filter(({ poi }) => poi.cat === "newgym").map(({ marker }) => marker.getLatLng());
         map.fitBounds(gymLocations, { ...panelPad(), maxZoom: 13 });
       }
     });
@@ -2959,7 +2986,7 @@
       document.getElementById("neighbourStatus").hidden = false;
     });
 
-    const poiBadges = { mall: "商超", school: "学校", hospital: "医院", gym: "健身" };
+    const poiBadges = { mall: "商超", school: "学校", hospital: "医院", gym: "健身", newgym: "24h健身" };
     const gymAliases = {
       "CitiGym Thành Thái": ["成泰", "第10郡健身房"],
       "CitiGym Phổ Quang": ["普光"],
