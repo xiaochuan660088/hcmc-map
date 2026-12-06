@@ -112,15 +112,6 @@
       display: none; font-weight: 600; font-size: .62em; color: #222;
     }
     .district-label.show-vi .vi, .ward-label.show-vi .vi, .rural-label.show-vi .vi { display: block; }
-    .city-centre-marker {
-      display: grid; place-items: center; border: 2px solid white; border-radius: 50%;
-      background: var(--city-color); color: white; font-size: 20px;
-      line-height: 1; box-shadow: 0 1px 5px #33415588;
-    }
-    .leaflet-tooltip.city-centre-label {
-      color: var(--city-color); border-color: var(--city-color); font-weight: 700;
-      font-size: clamp(10px, 1.5vw, 12px); padding: 2px 5px;
-    }
     .ward-label { font-weight: 600; color: #14394d; }
     .rural-label { color: #444; opacity: .9; }
     .airport-label {
@@ -371,86 +362,64 @@
     }
     .long-thanh-label::before { display: none; }
     .long-thanh-popup a.maps-link { background: var(--long-thanh); }
-    .map-search {
-      position: absolute; z-index: 1001; top: 12px; left: max(372px, calc(50% - 200px));
-      width: min(400px, calc(100% - max(372px, 50% - 200px) - 100px));
-      color: var(--ink);
+    .budget-finder {
+      position: absolute; z-index: 1003; top: 12px; left: max(372px, calc(50% - 190px));
+      width: min(380px, calc(100% - max(372px, 50% - 190px) - 80px));
+      color: var(--ink); font-size: 14px;
     }
-    .map-search form, .search-results {
-      background: #fff; border: 1px solid #dbe3ec; border-radius: 12px;
+    .budget-finder [hidden] { display: none; }
+    .budget-bar, .budget-card, .budget-coach {
+      background: white; border: 1px solid #dbe3ec; border-radius: 12px;
       box-shadow: 0 3px 16px #172c4530;
     }
-    .map-search form { display: flex; align-items: center; gap: 3px; padding: 4px; }
-    .map-search input {
-      flex: 1; min-width: 0; border: 0; background: transparent;
-      padding: 8px; font: inherit; font-size: 16px; color: inherit;
+    .budget-bar { padding: 4px; }
+    .budget-bar form { display: flex; align-items: center; gap: 3px; }
+    .budget-bar label { padding-left: 5px; cursor: text; }
+    .budget-bar input {
+      width: 0; flex: 1; border: 0; color: inherit; padding: 7px 2px;
+      background: transparent; font: inherit; font-size: 16px; appearance: textfield;
     }
-    .map-search button { font: inherit; cursor: pointer; }
-    .search-submit, .popup .maps-link {
+    .budget-bar input:focus { outline: none; }
+    .budget-bar:focus-within { box-shadow: 0 0 0 2px #075c9b55, 0 3px 16px #172c4530; }
+    .budget-bar input::-webkit-inner-spin-button { appearance: none; }
+    .budget-finder button { font: inherit; cursor: pointer; }
+    .budget-bar .budget-submit, .popup .maps-link {
       background: #075c9b; color: white; border: 0; border-radius: 8px;
-      font-weight: 650; white-space: nowrap; padding: 8px 10px;
+      font-weight: 650; white-space: nowrap; padding: 8px 12px;
     }
-    .search-clear {
-      background: transparent; border: 0; color: #475569;
-      min-width: 33px; min-height: 36px; font-size: 22px !important;
+    .budget-summary {
+      display: inline-flex; align-items: center; margin: 3px; background: #eaf4fa;
+      border-radius: 8px; color: #124f73; font-size: 12px;
     }
-    .search-results {
-      margin-top: 6px; max-height: min(50dvh, 420px); overflow: auto;
-      overscroll-behavior: contain;
-    }
-    .search-option {
-      width: 100%; display: flex; align-items: flex-start; gap: 8px;
-      padding: 9px 10px; text-align: left; color: inherit; background: white;
-      border: 0; border-bottom: 1px solid #edf1f5;
-    }
-    .search-option:hover, .search-option[aria-selected="true"] { background: #eaf4ff; }
-    .search-option strong, .search-option small { display: block; overflow-wrap: anywhere; }
-    .search-option small, .search-status { color: #475569; font-size: 12px; }
-    .search-status { padding: 8px 10px; }
-    .search-badge { flex: none; background: #e8edf6; border-radius: 5px; padding: 2px 5px; font-size: 11px; }
+    .budget-summary button { padding: 5px 7px; background: transparent; border: 0; color: inherit; }
+    .budget-summary button:last-child { font-size: 16px; }
+    .budget-coach { margin-top: 6px; padding: 9px 12px; color: #124f73; }
     .mall-photo {
       display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
       border-radius: 8px; margin-bottom: 8px; background: #e8edf6;
     }
-    .search-option[href] { text-decoration: none; color: #075985; }
     .poi-rating { margin: 4px 0 7px; font-size: 12px; font-weight: 650; color: #854d0e; }
     .poi-rating a { color: inherit; }
     .popup .maps-link { display: inline-block; margin-top: 7px; text-decoration: none; }
     .popup .maps-link:hover { background: #064677; }
     .popup .maps-link + .popup-source { margin-left: 8px; }
-    .search-pin { background: #6633a6; border: 3px solid white; border-radius: 50% 50% 50% 0;
-      box-shadow: 0 2px 8px #0006; transform: rotate(-45deg); width: 25px; height: 25px; }
-    .search-pin::after { content: ""; display: block; margin: 6px; width: 7px; height: 7px; background: white; border-radius: 50%; }
-    .budget-toggle, .budget-card button, .budget-card input, .budget-card select {
+    .budget-card {
+      margin-top: 6px; max-height: min(43dvh, 360px); overflow: auto;
+      overscroll-behavior: contain; padding: 12px;
+    }
+    .budget-card header { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+    .budget-card header strong { color: #075c9b; margin-right: auto; }
+    .budget-card button, .budget-card select {
       font: inherit; color: inherit; border: 1px solid #dbe3ec; border-radius: 8px;
       background: #fff; min-height: 36px; padding: 5px 9px;
     }
-    .budget-toggle, .budget-card button { cursor: pointer; }
-    .map-search .budget-toggle {
-      margin-top: 6px; background: #075c9b; border-color: #075c9b; color: #fff;
-      font-size: 13px; font-weight: 700; box-shadow: 0 3px 12px #172c4530;
-    }
-    .budget-card {
-      position: absolute; z-index: 1002; top: 104px; left: max(372px, calc(50% - 200px));
-      width: 360px; box-sizing: border-box; max-height: min(50dvh, calc(100dvh - 120px));
-      overflow: auto; overscroll-behavior: contain; padding: 12px;
-      border: 1px solid #dbe3ec; border-radius: 14px; background: #fff;
-      color: var(--ink); box-shadow: 0 6px 24px #172c4540; font-size: 14px;
-    }
-    .map-search { z-index: 1003; }
-    .budget-card header, .budget-actions, .budget-options, .budget-fields {
-      display: flex; align-items: center; gap: 6px;
-    }
-    .budget-card header { justify-content: space-between; margin-bottom: 8px; }
-    .budget-card h2 { margin: 0; font-size: 17px; }
-    .budget-card button[aria-pressed="true"], .budget-card .budget-submit {
-      background: #075c9b; border-color: #075c9b; color: #fff;
-    }
-    .budget-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 8px 0; }
-    .budget-fields input { flex: 1; min-width: 0; font-size: 16px; box-sizing: border-box; }
-    .budget-options { flex-wrap: wrap; justify-content: space-between; }
-    .budget-options select { font-size: 16px; }
-    .budget-status { margin: 8px 0 4px; font-weight: 700; }
+    .budget-card header button { border: 0; padding: 3px; }
+    .budget-card h2 { margin: 5px 0 10px; font-size: 17px; }
+    .budget-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .budget-rooms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .budget-card button[aria-pressed="true"] { background: #075c9b; border-color: #075c9b; color: white; }
+    .budget-card details { margin: 6px 0; font-size: 13px; }
+    .budget-card summary { cursor: pointer; padding: 4px 0; }
     .budget-card .budget-result {
       display: block; width: 100%; padding: 7px 4px; text-align: left;
       border: 0; border-top: 1px solid #edf1f5; border-radius: 0;
@@ -466,11 +435,8 @@
       border-radius: 50%; box-shadow: 0 0 0 2px #ffda63, 0 0 9px 3px #ffce48;
     }
     @media (max-width: 760px) {
-      .map-search { top: max(10px, env(safe-area-inset-top)); left: 58px; right: 62px; width: auto; }
-      .budget-card {
-        top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
-        width: auto; max-height: 48dvh;
-      }
+      .budget-finder { top: max(10px, env(safe-area-inset-top)); left: 58px; right: 62px; width: auto; }
+      .budget-card { max-height: min(43dvh, 330px); }
     }
     @media (max-width: 640px) {
       .leaflet-top.leaflet-right .leaflet-control-layers-expanded { margin-top: 64px; }
@@ -482,61 +448,63 @@
 </head>
 <body>
   <div id="map"></div>
-  <div class="map-search" id="mapSearch" role="search" aria-label="全地图搜索">
-    <form id="searchForm">
-      <input id="searchInput" type="text" placeholder="搜索地点、小区、商超" aria-label="搜索地点、小区、商超"
-        role="combobox" aria-autocomplete="list" aria-controls="searchOptions" aria-expanded="false"
-        autocomplete="off" enterkeyhint="search" maxlength="150">
-      <button type="button" class="search-clear" id="searchClear" aria-label="清除搜索和定位标记" hidden>×</button>
-      <button type="submit" class="search-submit">搜索</button>
-    </form>
-    <button type="button" class="budget-toggle" id="budgetToggle" aria-controls="budgetCard" aria-expanded="false">💰 按预算找房</button>
-    <div class="search-results" id="searchResults" hidden>
-      <div id="searchOptions" role="listbox" aria-label="搜索结果"></div>
-      <div class="search-status" id="searchStatus" role="status" hidden></div>
+  <div class="budget-finder" id="budgetFinder">
+    <div class="budget-bar">
+      <form id="budgetForm" role="search" aria-label="按预算找房">
+        <label for="budgetAmount" aria-label="月租预算（万越南盾）">💰</label>
+        <input id="budgetAmount" type="number" min="1" step="1" inputmode="numeric" required
+          placeholder="输入月租预算，如 1500万" aria-label="月租预算（万越南盾）"
+          aria-controls="budgetCard" aria-expanded="false" enterkeyhint="search">
+        <button class="budget-submit" type="submit">找房</button>
+      </form>
+      <div class="budget-summary" id="budgetSummary" hidden>
+        <button type="button" id="summaryText" aria-controls="budgetCard"></button>
+        <button type="button" id="summaryClear" aria-label="清除预算筛选">×</button>
+      </div>
     </div>
-  </div>
-  <section class="budget-card" id="budgetCard" aria-labelledby="budgetTitle" hidden>
-    <header>
-      <h2 id="budgetTitle">按预算找房</h2>
-      <div class="budget-actions">
+    <button type="button" id="budgetCoach" class="budget-coach" hidden>👆 输入预算，帮你找合适的小区</button>
+    <section class="budget-card" id="budgetCard" aria-label="按预算找房" hidden>
+      <header>
+        <strong>按预算找房 · <span id="stepNumber"></span>/3</strong>
+        <button type="button" id="budgetBack">上一步</button>
         <button type="button" id="budgetClear">清除</button>
-        <button type="button" id="budgetClose" aria-label="关闭预算找房">×</button>
+      </header>
+      <div data-step="1">
+        <h2>你的月租预算是？</h2>
+        <div class="budget-presets">
+          <button type="button" data-budget="1000" aria-pressed="false">1000万</button>
+          <button type="button" data-budget="1500" aria-pressed="false">1500万</button>
+          <button type="button" data-budget="2000" aria-pressed="false">2000万</button>
+          <button type="button" data-budget="2700" aria-pressed="false">2700万</button>
+          <button type="button" data-budget="3500" aria-pressed="false">3500万</button>
+          <button type="button" data-budget="5000" aria-pressed="false" title="以 5000 万为预算，可手动调高">5000万+</button>
+        </div>
       </div>
-    </header>
-    <form id="budgetForm">
-      <label for="budgetAmount">每月预算（万越南盾）</label>
-      <div class="budget-fields">
-        <input id="budgetAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 1500" required>
-        <button type="submit" class="budget-submit">找房</button>
+      <div data-step="2" hidden>
+        <h2>需要几房？</h2>
+        <div class="budget-rooms">
+          <button type="button" data-room="1">一房</button>
+          <button type="button" data-room="2">二房</button>
+          <button type="button" data-room="3">三房</button>
+          <button type="button" data-room="any">不限</button>
+        </div>
       </div>
-      <div class="budget-presets">
-        <button type="button" data-budget="1000" aria-pressed="false">1000万</button>
-        <button type="button" data-budget="1500" aria-pressed="false">1500万</button>
-        <button type="button" data-budget="2000" aria-pressed="false">2000万</button>
-        <button type="button" data-budget="2700" aria-pressed="false">2700万</button>
-        <button type="button" data-budget="3500" aria-pressed="false">3500万</button>
-        <button type="button" data-budget="5000" aria-pressed="false" title="以 5000 万为预算，可手动调高">5000万+</button>
+      <p id="budgetHint" class="budget-note"></p>
+      <div data-step="3" hidden>
+        <h2 id="budgetStatus" role="status"></h2>
+        <details><summary>更多选项</summary>
+          <label>浮动 <select id="budgetTolerance">
+            <option value="10">±10%</option>
+            <option value="15" selected>±15%</option>
+            <option value="25">±25%</option>
+          </select></label>
+        </details>
+        <div id="budgetResults"></div>
+        <p id="budgetMissing" class="budget-note" hidden></p>
+        <p class="budget-note">价格整理自 Facebook 小区群中介帖，仅供大概参考，实际以房东报价为准，解释权归房东所有。</p>
       </div>
-      <div class="budget-options">
-        <label>户型 <select id="budgetBedrooms">
-          <option value="1">一房</option>
-          <option value="2">二房</option>
-          <option value="3">三房</option>
-          <option value="any" selected>不限</option>
-        </select></label>
-        <label>浮动 <select id="budgetTolerance">
-          <option value="10">±10%</option>
-          <option value="15" selected>±15%</option>
-          <option value="25">±25%</option>
-        </select></label>
-      </div>
-    </form>
-    <div id="budgetStatus" class="budget-status" role="status" hidden></div>
-    <div id="budgetResults"></div>
-    <p id="budgetMissing" class="budget-note" hidden></p>
-    <p class="budget-note">价格整理自 Facebook 小区群中介帖，仅供大概参考，实际以房东报价为准，解释权归房东所有。</p>
-  </section>
+    </section>
+  </div>
   <aside class="panel" id="panel">
     <button class="collapse-btn" id="collapseBtn" title="折叠/展开" aria-label="折叠面板">▾</button>
     <h1 id="panelTitle">小川胡志明地图</h1>
@@ -558,7 +526,6 @@
         <label><input type="checkbox" id="togDistricts" checked /> 旧城区各郡</label>
         <label><input type="checkbox" id="togWards" /> 第 2 郡坊界</label>
         <label><input type="checkbox" id="togRural" /> 外围五县（浅色）</label>
-        <label><input type="checkbox" id="togNeighbours" /> 平阳 / 同奈 行政区</label>
         <label><input type="checkbox" id="togAirport" checked /> 新山一机场</label>
         <label><input type="checkbox" id="togLongThanh" checked />
           <span class="swatch airport-swatch" aria-hidden="true"></span> 新龙城国际机场
@@ -594,12 +561,6 @@
 <div class="leg-item"><span class="swatch" style="background:#C3E88D"></span><span class="leg-zh">新富郡</span><span class="leg-vi">Tân Phú</span></div>
 <div class="leg-item"><span class="swatch" style="background:#D68910"></span><span class="leg-zh">平新郡</span><span class="leg-vi">Bình Tân</span></div>
       </div>
-      <div class="legend-title">平阳 / 同奈 · 2025 年合并前</div>
-      <div class="legend">
-        <div class="leg-item"><span class="swatch" style="background:#a3dccc;border:2px solid #167263"></span><span class="leg-zh">平阳</span><span class="leg-vi">Bình Dương</span></div>
-        <div class="leg-item"><span class="swatch" style="background:#f8d58d;border:2px solid #96510b"></span><span class="leg-zh">同奈</span><span class="leg-vi">Đồng Nai</span></div>
-      </div>
-      <p class="note" id="neighbourStatus" role="status" hidden>暂时无法加载平阳 / 同奈行政区。</p>
       <div class="legend-title">外围县（可选）</div>
       <div class="legend">
         <div class="leg-item faint"><span class="swatch" style="background:#C5C0B6"></span><span class="leg-zh">平正县</span><span class="leg-vi">Bình Chánh</span></div>
@@ -609,7 +570,7 @@
 <div class="leg-item faint"><span class="swatch" style="background:#B9C4B4"></span><span class="leg-zh">芹耶县</span><span class="leg-vi">Cần Giờ</span></div>
       </div>
       <p class="note">
-        边界数据主要来自 <b>hcm-map</b>（2021 年 6 月，OpenStreetMap 风格顶点）。守德郡由「守德市」多边形减去第 2 郡与第 9 郡重建。第 2 郡坊界来自 <b>GADM 4.1</b>（2022 年发布的 2021 年前坊级界，分辨率较粗，已裁切到第 2 郡范围内）。平阳 / 同奈旧界来自 <b>geoBoundaries</b>（2020 年，OCHA ROAP 与越南政府），已简化。底图可切换 Google 道路 / 卫星 / 混合图，并提供 Esri 道路图和 OpenStreetMap 备用。面积按 UTM 48N 由多边形计算，供参考，不作为法定面积。
+        边界数据主要来自 <b>hcm-map</b>（2021 年 6 月，OpenStreetMap 风格顶点）。守德郡由「守德市」多边形减去第 2 郡与第 9 郡重建。第 2 郡坊界来自 <b>GADM 4.1</b>（2022 年发布的 2021 年前坊级界，分辨率较粗，已裁切到第 2 郡范围内）。底图可切换 Google 道路 / 卫星 / 混合图，并提供 Esri 道路图和 OpenStreetMap 备用。面积按 UTM 48N 由多边形计算，供参考，不作为法定面积。
       </p>
     </div>
   </aside>
@@ -927,9 +888,7 @@
         const ap = L.point(best.x, best.y);
         L0.marker.setLatLng(map.layerPointToLatLng(ap));
         const isD = L0.cls === "district-label";
-        const isNeighbour = L0.cls.includes("neighbour-label");
         let fs = isD ? Math.min(54, 15 + Math.max(0, z - 11) * 6) : (L0.cls === "ward-label" ? Math.min(30, 11 + Math.max(0, z - 13) * 4) : Math.min(34, 12 + Math.max(0, z - 10) * 4));
-        if (isNeighbour) fs = Math.min(fs, 18);
         if (mobile) fs *= 0.92;
         const minFs = mobile ? 10 : 9, pad = 3;
         const fits = (f, withVi) => {
@@ -937,7 +896,7 @@
           const h = f * 1.18 * (withVi ? 1.62 : 1) + pad * 2;
           return boxInside(pts, ap.x - w / 2, ap.y - h / 2, ap.x + w / 2, ap.y + h / 2);
         };
-        let withVi = isNeighbour || z >= 13.4, ok = false;
+        let withVi = z >= 13.4, ok = false;
         for (let f = fs; f >= minFs; f *= 0.92) { if (fits(f, withVi)) { fs = f; ok = true; break; } }
         if (!ok && withVi) { withVi = false; for (let f = fs; f >= minFs; f *= 0.92) { if (fits(f, false)) { fs = f; ok = true; break; } } }
         if (!ok) { if (map.hasLayer(L0.marker)) map.removeLayer(L0.marker); continue; }
@@ -1322,33 +1281,6 @@
       attribution: '机场数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
 
-    const provinceStyles = {
-      "binh-duong": { color: "#167263", fillColor: "#86d7bf" },
-      "dong-nai": { color: "#96510b", fillColor: "#f5c169" },
-    };
-    map.createPane("neighbourDistricts").style.zIndex = 390;
-    const neighbourLayer = L.geoJSON(null, {
-      pane: "neighbourDistricts",
-      attribution: '旧省界 · <a href="https://www.geoboundaries.org/api/current/gbOpen/VNM/ADM2/">geoBoundaries (2020)</a>',
-      style(feature) {
-        const { province, outline } = feature.properties;
-        return {
-          ...provinceStyles[province], weight: outline ? 2.2 : 0.85,
-          fillOpacity: outline ? 0 : 0.26, interactive: !outline,
-        };
-      },
-      onEachFeature(feature, layer) {
-        const p = feature.properties;
-        if (p.outline) return;
-        layer.bindPopup(`<div class="popup popup-area"><h3>${p.name_zh}</h3><div class="vi">${p.name_vi}</div>
-          <table><tr><td>所属</td><td>${p.parent_zh} / ${p.parent}</td></tr>
-          <tr><td>面积</td><td>${p.area_km2.toFixed(2)}&nbsp;km²</td></tr></table></div>`, {
-          maxWidth: 260, autoPanPaddingTopLeft: [10, 60], autoPanPaddingBottomRight: [10, IS_MOBILE ? 110 : 20],
-        });
-        bindLabel(layer, feature, "district-label neighbour-label", 8.5);
-      },
-    });
-
     function panelPad() {
       const w = document.getElementById("panel").getBoundingClientRect().width || 320;
       const isMobile = window.innerWidth <= 640;
@@ -1364,8 +1296,6 @@
     function fitAll() {
       const bounds = L.latLngBounds(urbanLayer.getBounds().getSouthWest(), urbanLayer.getBounds().getNorthEast())
         .extend(ruralLayer.getBounds()).extend(longThanhBoundary.getBounds());
-      const neighbourBounds = neighbourLayer.getBounds();
-      if (neighbourBounds.isValid()) bounds.extend(neighbourBounds);
       const padding = panelPad();
       padding.paddingBottomRight[0] = 58;
       map.fitBounds(bounds, { ...padding, maxZoom: 11 });
@@ -1383,46 +1313,6 @@
     }
     fitUrban();
 
-    // GeoNames city reference points. Measure from Bến Thành Market in District 1.
-    const cityCentreLayer = L.layerGroup();
-    const cityCentres = [
-      { province: "dong-nai", name: "同奈市中心", zh: "边和", vi: "Biên Hòa", point: [10.94469, 106.82432],
-        direction: "bottom", intro: "旧同奈省省会，位于同奈河畔，可游览镇边文庙和阮文治河滨公园。" },
-      { province: "binh-duong", name: "平阳市中心", zh: "土龙木", vi: "Thủ Dầu Một", point: [10.98040, 106.65190],
-        direction: "top", intro: "旧平阳省省会。老城的土龙木市场、富强主教座堂和西贡河岸都在附近。" },
-    ].map(city => {
-      const { color } = provinceStyles[city.province];
-      const title = `${city.name} · ${city.zh} ${city.vi}`;
-      const marker = L.marker(city.point, {
-        icon: L.divIcon({
-          className: "city-centre-marker",
-          html: '<span aria-hidden="true">★</span>', iconSize: [30, 30], iconAnchor: [15, 15],
-          popupAnchor: [0, -17],
-        }),
-        title, zIndexOffset: 1100,
-      }).bindTooltip(title, {
-        permanent: true, direction: city.direction, offset: [0, city.direction === "top" ? -17 : 17],
-        className: "city-centre-label", opacity: 1,
-      });
-      const paint = () => {
-        const el = marker.getElement(); if (el) el.style.setProperty("--city-color", color);
-        const tt = marker.getTooltip() && marker.getTooltip().getElement();
-        if (tt) tt.style.setProperty("--city-color", color);
-      };
-      marker.on("add", () => { paint(); requestAnimationFrame(paint); setTimeout(paint, 0); });
-      marker.on("tooltipopen", paint);
-      cityCentreLayer.addLayer(marker);
-      const km = Math.round(marker.getLatLng().distanceTo([10.7725, 106.6980]) / 1000);
-      marker.bindPopup(`<div class="popup"><h3>${city.name} · ${city.zh}</h3><div class="vi">${city.vi}</div>
-        <div class="popup-intro">距胡志明市第 1 郡滨城市场约 ${km} 公里（直线）。${city.intro}</div>
-        ${googleMapsLink(city.point.join(","))}</div>`, { maxWidth: 265, autoPan: false });
-      marker.on("popupopen", e => {
-        if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
-        fitMarkerPopup(e, 265);
-      });
-      return { ...city, marker };
-    });
-
     map.on("moveend", refreshLabelVisibility);
     window.addEventListener("resize", refreshLabelVisibility);
     map.whenReady(refreshLabelVisibility);
@@ -1433,13 +1323,8 @@
     const togWards = document.getElementById("togWards");
     const togRural = document.getElementById("togRural");
     const togAirport = document.getElementById("togAirport");
-    const togNeighbours = document.getElementById("togNeighbours");
     const togLongThanh = document.getElementById("togLongThanh");
 
-    function syncNeighbours() {
-      syncLayer(togNeighbours, neighbourLayer);
-      syncLayer(togNeighbours, cityCentreLayer);
-    }
     function syncLayer(box, layer) {
       if (box.checked) {
         if (!map.hasLayer(layer)) layer.addTo(map);
@@ -1456,20 +1341,16 @@
     togRural.addEventListener("change", () => syncLayer(togRural, ruralLayer));
     togAirport.addEventListener("change", () => syncLayer(togAirport, airport));
 
-    togNeighbours.addEventListener("change", () => syncNeighbours());
     togLongThanh.addEventListener("change", () => syncLayer(togLongThanh, longThanhLayer));
     document.getElementById("btnLongThanh").addEventListener("click", jumpToLongThanh);
     document.getElementById("btnUrban").addEventListener("click", () => {
       if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
       fitUrban();
     });
-    document.getElementById("btnAll").addEventListener("click", async () => {
+    document.getElementById("btnAll").addEventListener("click", () => {
       if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
       togRural.checked = true;
       syncLayer(togRural, ruralLayer);
-      togNeighbours.checked = true;
-      syncNeighbours();
-      await neighboursReady;
       fitAll();
     });
 
@@ -2905,489 +2786,52 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshMapOverlays);
     setTimeout(refreshMapOverlays, 320);
 
-    // Local index and city-wide place search.
-    const searchBox = document.getElementById("mapSearch");
-    const searchInput = document.getElementById("searchInput");
-    const searchClear = document.getElementById("searchClear");
-    const searchResults = document.getElementById("searchResults");
-    const searchOptions = document.getElementById("searchOptions");
-    const searchStatus = document.getElementById("searchStatus");
-    L.DomEvent.disableClickPropagation(searchBox);
-    L.DomEvent.disableScrollPropagation(searchBox);
-
-    function normalizeSearch(value) {
-      return value.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/đ/g, "d")
-        .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-    }
-
-    const districtNumbers = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
-    function districtAliases(text) {
-      const district = text.match(/Quận (\d+)/i)?.[1];
-      return district && districtNumbers[district - 1]
-        ? [`第${district}郡`, `${district}郡`, `${districtNumbers[district - 1]}郡`, `District ${district}`, `Q${district}`] : [];
-    }
-
-    function showSearchLocation(target, zoom, open) {
-      if (cancelJump) cancelJump();
-      map.closePopup();
-      if (IS_MOBILE && !panel.classList.contains("collapsed")) togglePanel();
-      map.setView(target, zoom, { animate: false });
-      open();
-    }
-
-    const searchIndex = [];
-    function indexPlace(name, detail, badge, aliases, open) {
-      searchIndex.push({
-        name, detail, badge, open, names: [name, ...aliases].filter(Boolean).map(normalizeSearch),
-        text: normalizeSearch([name, detail, ...aliases].filter(Boolean).join(" ")),
-      });
-    }
-
-    for (const [group, toggle] of [[urbanLayer, togDistricts], [ruralLayer, togRural], [wardLayer, togWards]]) {
-      group.eachLayer(layer => {
-        const p = layer.feature.properties;
-        indexPlace(p.name_zh, p.name_vi, "行政区",
-          [p.name_en, p.name_vi, ...districtAliases(p.name_vi)], () => {
-            if (!toggle.checked) { toggle.checked = true; syncLayer(toggle, group); }
-            const target = layer.getBounds().getCenter();
-            const zoom = Math.min(15, map.getBoundsZoom(layer.getBounds(), false, [90, 155]));
-            showSearchLocation(target, zoom, () => layer.openPopup(target));
-          });
-      });
-    }
-
-    for (const { name, zh, vi, marker } of cityCentres) {
-      indexPlace(`${name} · ${zh}`, vi, "市中心", [name, zh, vi],
-        () => {
-          if (!togNeighbours.checked) { togNeighbours.checked = true; syncNeighbours(); }
-          showSearchLocation(marker.getLatLng(), 15, () => marker.openPopup());
-        });
-    }
-
-    const neighboursReady = fetch("./vn_neighbours.geojson").then(response => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json();
-    }).then(data => {
-      neighbourLayer.addData(data);
-      syncNeighbours();
-      neighbourLayer.eachLayer(layer => {
-        const p = layer.feature.properties;
-        if (p.outline) return;
-        const target = LABELS.find(label => label.layer === layer).anchor;
-        indexPlace(p.name_zh, `${p.name_vi} · ${p.parent_zh}`, "行政区", [p.name_vi], () => {
-          togNeighbours.checked = true;
-          syncNeighbours();
-          const zoom = Math.min(14, map.getBoundsZoom(layer.getBounds(), false, [90, 155]));
-          showSearchLocation(target, zoom, () => layer.openPopup(target));
-        });
-      });
-      if (document.activeElement === searchInput && searchInput.value.trim()) updateLocalSearch();
-    }).catch(() => {
-      document.getElementById("neighbourStatus").hidden = false;
-    });
-
-    const poiBadges = { mall: "商超", school: "学校", hospital: "医院", gym: "健身", newgym: "24h健身" };
-    const gymAliases = {
-      "CitiGym Thành Thái": ["成泰", "第10郡健身房"],
-      "CitiGym Phổ Quang": ["普光"],
-      "CitiGym Bến Vân Đồn": ["滨云屯", "第四郡"],
-      "CitiGym Sunrise": ["Sunrise City", "太阳城", "第七郡"],
-      "CitiGym Điện Biên Phủ": ["奠边府", "平盛"],
-      "CitiGym Trường Chinh": ["长征", "新富"],
-    };
-    for (const { poi, pt, marker } of POI_ITEMS) {
-      const aliases = [poi.sub, poi.mapsName, ...districtAliases(poi.addr)];
-      if (poi.cat === "gym") aliases.push("CitiGym", "健身房", ...(gymAliases[poi.name] || []));
-      indexPlace(poi.name, poi.addr, poiBadges[poi.cat], aliases, () => {
-        document.getElementById(pt.togId).checked = true;
-        showSearchLocation(marker.getLatLng(), 16, () => {
-          refreshMapOverlays();
-          marker.openPopup();
-        });
-      });
-    }
-
-    const listingAliases = {
-      "golden-river": "黄金河岸 巴山", "the-marq": "香港置地", "grand-marina": "万豪公寓",
-      "empire-city": "帝国城", "the-river-thu-thiem": "守添河畔", "sky-garden": "天空花园",
-      "scenic-valley": "景观谷", "nam-phuc": "南福", "hung-phuc": "兴福", midtown: "樱花公园",
-    };
-    for (const item of PROP_ITEMS) {
-      const { p, grp } = item;
-      const phuMyHung = p.g === "d7" && /Quận 7/i.test(p.addr) ? "富美兴 Phú Mỹ Hưng" : "";
-      indexPlace(p.name, p.addr, "房源",
-        [p.sub, grp.zh, grp.vi, p.id, listingAliases[p.id], ...districtAliases(p.addr), phuMyHung],
-        () => jumpToProperty(item));
-    }
-
-    indexPlace("富美兴", "Phú Mỹ Hưng · 第7郡", "片区", ["Phú Mỹ Hưng", "Phu My Hung"], () => {
-      const target = [10.7314, 106.7145];
-      showSearchLocation(target, 15, () => {
-        L.popup({ autoPanPaddingTopLeft: [20, 70] }).setLatLng(target)
-          .setContent('<div class="popup"><h3>富美兴</h3><div class="vi">Phú Mỹ Hưng · 第7郡</div></div>').openOn(map);
-      });
-    });
-    indexPlace("新龙城国际机场", "Long Thành International Airport · 同奈省", "机场",
-      ["龙城国际机场", "龙城机场", "龙城", "新机场", "Long Thanh", "Long Thành", "LTH", "airport", "机场",
-        "Sân bay quốc tế Long Thành"], jumpToLongThanh);
-    indexPlace("新山一机场", "Sân bay Tân Sơn Nhất (SGN)", "交通", ["Tan Son Nhat International Airport"], () => {
-      const toggle = document.getElementById("togAirport");
-      if (!toggle.checked) { toggle.checked = true; syncLayer(toggle, airport); }
-      showSearchLocation(airport.getLatLng(), 14, () => airport.openPopup());
-    });
-
-    const cityBox = { west: 106.25, south: 10.30, east: 107.25, north: 11.20 };
-    const osmLink = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-    const geocoderAliases = {
-      "范五老街": "Phạm Ngũ Lão", "裴援街": "Bùi Viện", "碧文街": "Bùi Viện",
-      "西贡河": "Sông Sài Gòn", "滨城市场": "Chợ Bến Thành", "边城市场": "Chợ Bến Thành",
-    };
-    const searchCache = new Map();
-    let searchRequest, searchTimer, searchPin;
-    let lastNominatimRequest = 0;
-    let localMatches = [], remoteMatches = [], searchChoices = [], selectedChoice = -1;
-
-    function cancelCitySearch() {
-      clearTimeout(searchTimer);
-      searchRequest?.abort();
-      searchRequest = null;
-    }
-
-    function closeSearch() {
-      cancelCitySearch();
-      searchResults.hidden = true;
-      searchInput.setAttribute("aria-expanded", "false");
-      searchInput.removeAttribute("aria-activedescendant");
-      selectedChoice = -1;
-    }
-
-    function removeSearchPin() {
-      searchPin?.remove();
-      searchPin = null;
-    }
-
-    function selectSearchResult(result) {
-      closeSearch();
-      removeSearchPin();
-      searchInput.value = result.name;
-      searchClear.hidden = false;
-      searchInput.blur();
-      result.open();
-    }
-
-    function renderSearch(message = "", provider = "") {
-      const query = searchInput.value.trim();
-      searchChoices = [...localMatches, ...remoteMatches];
-      if (query) {
-        searchChoices.push({
-          name: `在 Google Maps 搜索「${query}」↗`, badge: "地图",
-          href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query + " Ho Chi Minh City")}`,
-        });
-      }
-      selectedChoice = -1;
-      searchInput.removeAttribute("aria-activedescendant");
-      searchOptions.replaceChildren();
-      searchChoices.forEach((result, i) => {
-        const row = document.createElement(result.href ? "a" : "button");
-        if (result.href) {
-          row.href = result.href;
-          row.target = "_blank";
-          row.rel = "noopener noreferrer";
-        } else {
-          row.type = "button";
-          row.addEventListener("click", () => selectSearchResult(result));
-        }
-        row.className = "search-option";
-        row.id = `search-option-${i}`;
-        row.setAttribute("role", "option");
-        row.setAttribute("aria-selected", "false");
-        row.tabIndex = -1;
-        const badge = document.createElement("span");
-        badge.className = "search-badge";
-        badge.textContent = result.badge;
-        const text = document.createElement("span");
-        const name = document.createElement("strong");
-        name.textContent = result.name;
-        text.append(name);
-        if (result.detail) {
-          const detail = document.createElement("small");
-          detail.textContent = result.detail;
-          text.append(detail);
-        }
-        row.append(badge, text);
-        searchOptions.append(row);
-      });
-      searchStatus.textContent = message;
-      if (provider) searchStatus.insertAdjacentHTML("beforeend", `地点数据 · ${provider}`);
-      searchStatus.hidden = !message && !provider;
-      searchResults.hidden = !query;
-      searchInput.setAttribute("aria-expanded", String(!!query));
-      searchResults.scrollTop = 0;
-    }
-
-    function updateLocalSearch() {
-      cancelCitySearch();
-      const query = normalizeSearch(searchInput.value);
-      searchClear.hidden = !searchInput.value && !searchPin;
-      remoteMatches = [];
-      localMatches = query ? searchIndex.map(item => ({
-        item,
-        score: item.names.includes(query) ? 3 : item.names.some(name => name.startsWith(query)) ? 2 :
-          query.split(" ").every(term => item.text.includes(term)) ? 1 : 0,
-      })).filter(match => match.score).sort((a, b) => b.score - a.score)
-        .map(match => match.item) : [];
-      renderSearch();
-      if (query.length >= 2) {
-        searchTimer = setTimeout(() => searchCity(false), 400);
-      }
-    }
-
-    function textHtml(value) {
-      const node = document.createElement("span");
-      node.textContent = value;
-      return node.innerHTML;
-    }
-
-    const placeTypes = {
-      marketplace: "市场", mall: "购物中心", supermarket: "超市", apartments: "公寓",
-      residential: "住宅区", river: "河流", school: "学校", hospital: "医院",
-      park: "公园", suburb: "片区", attraction: "景点", station: "车站", street: "街道",
-    };
-
-    function showExternalPlace(place) {
-      const { name, detail, lat, lng, provider, type } = place;
-      const target = L.latLng(lat, lng);
-      const nearby = PROP_ITEMS.map(({ p, grp }) => ({ p, grp, distance: target.distanceTo([p.lat, p.lng]) }))
-        .filter(item => item.distance <= 3000).sort((a, b) => a.distance - b.distance).slice(0, 3);
-      const nearbyHtml = nearby.length ? `<div class="popup-near">
-        <div class="popup-near-title">附近房源 · 直线距离</div>
-        ${nearby.map(({ p, grp, distance }) => `<div class="popup-near-row">
-          <span class="popup-near-dot" style="background:${grp.color}"></span>
-          ${textHtml(p.name)} · ${distance < 1000 ? `${Math.round(distance)} 米` : `${(distance / 1000).toFixed(1)} 公里`}
-        </div>`).join("")}</div>` : "";
-      showSearchLocation(target, type === "river" ? 13 : 16, () => {
-        const icon = L.divIcon({
-          className: "", html: '<div class="search-pin"></div>',
-          iconSize: [31, 31], iconAnchor: [15, 29], popupAnchor: [0, -27],
-        });
-        searchPin = L.marker(target, { icon, alt: name, title: name, zIndexOffset: 3000 }).addTo(map)
-          .bindPopup(`<div class="popup">
-            <span class="popup-badge" style="background:#6633a6">${placeTypes[type] || "搜索地点"}</span>
-            <h3>${textHtml(name)}</h3>
-            <div class="vi">${textHtml(detail)}</div>
-            ${nearbyHtml}
-            ${googleMapsLink(`${name}, ${detail} Ho Chi Minh City`)}
-            <div class="popup-source">地点数据 · ${provider === "Esri" ? "Esri" : provider === "OpenStreetMap" ? osmLink : `${osmLink} · ${provider}`}</div>
-          </div>`, { maxWidth: 270, autoPan: false })
-          .on("popupopen", e => fitMarkerPopup(e, 270));
-        searchPin.openPopup();
-      });
-    }
-
-    async function fetchSearchJson(url, request) {
-      const controller = new AbortController();
-      const abort = () => controller.abort();
-      if (request.signal.aborted) abort();
-      request.signal.addEventListener("abort", abort, { once: true });
-      const timeout = setTimeout(abort, 6500);
-      try {
-        const response = await fetch(url, { signal: controller.signal });
-        if (!response.ok) throw new Error(`Geocoder HTTP ${response.status}`);
-        return await response.json();
-      } finally {
-        clearTimeout(timeout);
-        request.signal.removeEventListener("abort", abort);
-      }
-    }
-
-    function inCity(place) {
-      const { west, south, east, north } = cityBox;
-      return place.name && place.lat >= south && place.lat <= north &&
-        place.lng >= west && place.lng <= east;
-    }
-
-    async function photonPlaces(query, request, bounded) {
-      const { west, south, east, north } = cityBox;
-      const params = new URLSearchParams({ q: query, lat: "10.7769", lon: "106.7009", limit: "8" });
-      if (bounded) params.set("bbox", `${west},${south},${east},${north}`);
-      const data = await fetchSearchJson(`https://photon.komoot.io/api/?${params}`, request);
-      return data.features.map(({ properties: p, geometry }) => {
-        const [lng, lat] = geometry.coordinates;
-        const street = [p.housenumber, p.street].filter(Boolean).join(" ");
-        const detail = [...new Set([street, p.district, p.city || p.state].filter(Boolean))].join(", ");
-        return { name: p.name || street, detail, lat, lng, type: p.osm_value || p.type };
-      }).filter(inCity);
-    }
-
-    async function geocodeCity(query, provider, request) {
-      const { west, south, east, north } = cityBox;
-      let places;
-      if (provider === "Photon") {
-        places = await photonPlaces(query, request, true);
-        if (places.length < 3 && !request.signal.aborted) {
-          try {
-            places.push(...await photonPlaces(`${query} Ho Chi Minh`, request, false));
-          } catch (error) {
-            if (!places.length) throw error;
-          }
-        }
-      } else if (provider === "Esri") {
-        const params = new URLSearchParams({ SingleLine: `${query}, Ho Chi Minh City, Vietnam`,
-          location: "106.7009,10.7769", countryCode: "VNM", f: "json", maxLocations: "6",
-          outFields: "PlaceName,Place_addr,Type,Addr_type" });
-        const data = await fetchSearchJson(
-          `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?${params}`, request);
-        places = data.candidates.filter(p => !["Locality", "Region", "Country", "Postal"].includes(p.attributes.Addr_type))
-          .map(p => ({ name: p.attributes.PlaceName || p.address.split(",")[0],
-            detail: p.attributes.Place_addr || p.address, lat: p.location.y, lng: p.location.x,
-            type: p.attributes.Type }));
-      } else {
-        const delay = 1000 - (Date.now() - lastNominatimRequest);
-        if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
-        if (request.signal.aborted) return [];
-        lastNominatimRequest = Date.now();
-        const params = new URLSearchParams({ q: `${query}, Ho Chi Minh City, Vietnam`,
-          format: "jsonv2", bounded: "0", limit: "8", viewbox: `${west},${north},${east},${south}`,
-          countrycodes: "vn", "accept-language": "vi,en,zh-CN" });
-        const data = await fetchSearchJson(`https://nominatim.openstreetmap.org/search?${params}`, request);
-        places = data.map(p => ({
-          name: p.name || p.display_name.split(",")[0], detail: p.display_name,
-          lat: Number(p.lat), lng: Number(p.lon), type: p.type,
-        }));
-      }
-      return places.filter(inCity).map(place => ({ ...place, provider }));
-    }
-
-    function matchScore(place, query) {
-      const name = normalizeSearch(place.name);
-      if (name === query) return 4;
-      if (name.includes(query)) return 3;
-      const searchable = `${name} ${normalizeSearch(place.detail)}`;
-      if (searchable.includes(query)) return 2;
-      return query.split(" ").every(term => searchable.includes(term)) ? 1 : 0;
-    }
-
-    async function searchCity(explicit) {
-      const entered = searchInput.value.trim();
-      if (entered.length < 2) { renderSearch("请输入至少两个字符"); return; }
-      cancelCitySearch();
-      const request = new AbortController();
-      searchRequest = request;
-      const query = geocoderAliases[entered] || entered;
-      const normalized = normalizeSearch(query);
-      const places = [];
-      let completed = 0;
-      let successes = 0;
-      remoteMatches = [];
-      renderSearch("正在搜索胡志明市…");
-
-      // The public Nominatim endpoint permits submitted searches only.
-      const providers = explicit ? ["Photon", "Esri", "Nominatim"] : ["Photon", "Esri"];
-      await Promise.all(providers.map(async provider => {
-        const key = `${provider}:${normalized}`;
-        try {
-          let results = searchCache.get(key);
-          if (!results) {
-            results = await geocodeCity(query, provider, request);
-            if (request.signal.aborted) return;
-            if (searchCache.size >= 100) searchCache.delete(searchCache.keys().next().value);
-            searchCache.set(key, results);
-          }
-          places.push(...results.filter(place => provider !== "Esri" || matchScore(place, normalized)));
-          successes++;
-        } catch {
-          // Other providers can still return results.
-        }
-        if (request.signal.aborted) return;
-        completed++;
-        places.sort((a, b) => matchScore(b, normalized) - matchScore(a, normalized));
-        const unique = [];
-        for (const place of places) {
-          const location = L.latLng(place.lat, place.lng);
-          if (unique.some(other => location.distanceTo([other.lat, other.lng]) < 100)) continue;
-          unique.push(place);
-        }
-        remoteMatches = unique.slice(0, 8).map(place => ({
-          ...place, badge: "全城", open: () => showExternalPlace(place),
-        }));
-        const credits = [...new Set(remoteMatches.map(p => p.provider))];
-        const attribution = credits.length ? [
-          credits.some(p => p !== "Esri") ? osmLink : "", ...credits.filter(p => p !== "OpenStreetMap"),
-        ].filter(Boolean).join(" · ") : "";
-        renderSearch(remoteMatches.length ? "" : completed < providers.length ? "正在搜索胡志明市…" :
-          successes ? "暂无全城结果，可在 Google Maps 继续查找。" : "暂时无法获取全城结果，请重试。", attribution);
-      }));
-      if (searchRequest === request) searchRequest = null;
-    }
-
-    searchInput.addEventListener("input", e => {
-      if (e.isComposing) return;
-      map.closePopup();
-      updateLocalSearch();
-    });
-    searchInput.addEventListener("compositionend", () => {
-      map.closePopup();
-      updateLocalSearch();
-    });
-    searchInput.addEventListener("focus", updateLocalSearch);
-    searchInput.addEventListener("keydown", e => {
-      if (e.isComposing || e.keyCode === 229) return;
-      if (e.key === "Enter") {
-        e.preventDefault();
-        if (selectedChoice >= 0) searchOptions.children[selectedChoice].click();
-        else searchCity(true);
-        return;
-      }
-      if (searchResults.hidden) return;
-      if (e.key === "Escape") { e.preventDefault(); closeSearch(); return; }
-      if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || !searchChoices.length) return;
-      e.preventDefault();
-      if (selectedChoice >= 0) searchOptions.children[selectedChoice].setAttribute("aria-selected", "false");
-      selectedChoice = selectedChoice < 0 && e.key === "ArrowUp" ? searchChoices.length - 1 :
-        (selectedChoice + (e.key === "ArrowDown" ? 1 : -1) + searchChoices.length) % searchChoices.length;
-      const row = searchOptions.children[selectedChoice];
-      row.setAttribute("aria-selected", "true");
-      searchInput.setAttribute("aria-activedescendant", row.id);
-      row.scrollIntoView({ block: "nearest" });
-    });
-    document.getElementById("searchForm").addEventListener("submit", e => {
-      e.preventDefault();
-      searchCity(true);
-    });
-    searchClear.addEventListener("click", () => {
-      removeSearchPin();
-      searchInput.value = "";
-      closeSearch();
-      searchInput.focus();
-      searchClear.hidden = true;
-    });
-    document.addEventListener("pointerdown", e => {
-      if (!searchBox.contains(e.target)) closeSearch();
-    });
-    searchBox.addEventListener("focusout", e => {
-      if (e.relatedTarget && !searchBox.contains(e.relatedTarget)) closeSearch();
-    });
-
-    const budgetToggle = document.getElementById("budgetToggle");
+    const budgetFinder = document.getElementById("budgetFinder");
+    const budgetCoach = document.getElementById("budgetCoach");
+    const budgetSummary = document.getElementById("budgetSummary");
+    const summaryText = document.getElementById("summaryText");
+    const budgetBack = document.getElementById("budgetBack");
+    const budgetHint = document.getElementById("budgetHint");
     const budgetCard = document.getElementById("budgetCard");
     const budgetForm = document.getElementById("budgetForm");
     const budgetAmount = document.getElementById("budgetAmount");
-    const budgetBedrooms = document.getElementById("budgetBedrooms");
+    let appliedAmount;
+    let bedrooms = null;
+    let step = 1;
     const budgetTolerance = document.getElementById("budgetTolerance");
     const budgetStatus = document.getElementById("budgetStatus");
     const budgetResults = document.getElementById("budgetResults");
     const budgetMissing = document.getElementById("budgetMissing");
-    const budgetPresets = budgetForm.querySelectorAll("[data-budget]");
+    const budgetPresets = budgetCard.querySelectorAll("[data-budget]");
     const bedroomNames = { b1: "一房", b2: "二房", b3: "三房" };
     const rentConfidence = { r: "价格表", s: "单套挂牌参考", f: "起价参考" };
     const budgetFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-    L.DomEvent.disableClickPropagation(budgetCard);
-    L.DomEvent.disableScrollPropagation(budgetCard);
+    function updateHint() {
+      const valid = budgetAmount.validity.valid;
+      const amount = valid ? budgetAmount.valueAsNumber : 1500;
+      budgetHint.textContent = `${valid ? "" : "例如 "}${amount}万 = ${budgetFormat.format(amount / 100)} triệu`;
+      for (const preset of budgetPresets) {
+        preset.setAttribute("aria-pressed", String(valid && Number(preset.dataset.budget) === amount));
+      }
+    }
 
-    function showBudgetCard(open) {
-      budgetCard.hidden = !open;
-      budgetToggle.setAttribute("aria-expanded", String(open));
-      if (!open) budgetToggle.focus();
+    function openStep(next) {
+      step = next;
+      budgetCard.hidden = false;
+      budgetCoach.hidden = true;
+      budgetAmount.setAttribute("aria-expanded", "true");
+      document.getElementById("stepNumber").textContent = step;
+      for (const pane of budgetCard.querySelectorAll("[data-step]")) pane.hidden = Number(pane.dataset.step) !== step;
+      for (const chip of budgetCard.querySelectorAll("[data-room]")) chip.setAttribute("aria-pressed", String(chip.dataset.room === bedrooms));
+      budgetBack.hidden = step === 1;
+      budgetHint.hidden = step === 3;
+      updateHint();
+      budgetCard.scrollTop = 0;
+    }
+
+    function closeBudget() {
+      budgetCard.hidden = true;
+      budgetAmount.setAttribute("aria-expanded", "false");
     }
 
     function findBudgetMatches(amount, bedrooms, tolerance) {
@@ -3417,7 +2861,7 @@
       const url = new URL(location.href);
       if (amount) {
         url.searchParams.set("budget", amount);
-        url.searchParams.set("br", budgetBedrooms.value);
+        url.searchParams.set("br", bedrooms);
         if (budgetTolerance.value !== "15") url.searchParams.set("tol", budgetTolerance.value);
         else url.searchParams.delete("tol");
       } else {
@@ -3429,14 +2873,14 @@
     function applyBudget(updateUrl = true) {
       if (!budgetAmount.checkValidity()) return;
       const amount = budgetAmount.valueAsNumber;
-      const { matches, missing } = findBudgetMatches(amount, budgetBedrooms.value, Number(budgetTolerance.value));
+      const { matches, missing } = findBudgetMatches(amount, bedrooms, Number(budgetTolerance.value));
       if (cancelJump) cancelJump();
       map.closePopup();
       budgetMatches = new Set(matches.map(({ item }) => item));
-      for (const preset of budgetPresets) {
-        preset.setAttribute("aria-pressed", String(Number(preset.dataset.budget) === amount));
-      }
-      budgetStatus.hidden = false;
+      appliedAmount = amount;
+      openStep(3);
+      budgetSummary.hidden = false;
+      summaryText.textContent = `${bedroomNames["b" + bedrooms] || "不限"} · ${amount}万 ±${budgetTolerance.value}% · ${matches.length} 个小区`;
       budgetStatus.textContent = `找到 ${matches.length} 个小区`;
       budgetMissing.hidden = !missing;
       budgetMissing.textContent = `另有 ${missing} 个小区暂无该户型价格`;
@@ -3458,12 +2902,11 @@
         price.append(`${band} ₫ `, tag);
         row.append(name, district, price);
         row.addEventListener("click", () => {
-          showBudgetCard(false);
+          closeBudget();
           jumpToProperty(item);
         });
         return row;
       }));
-      budgetCard.scrollTop = 0;
       if (updateUrl) updateBudgetUrl(amount);
       if (matches.length && !togProperties.checked) {
         togProperties.checked = true;
@@ -3473,49 +2916,85 @@
       }
       if (!matches.length) return;
       const card = budgetCard.getBoundingClientRect();
-      const isSheet = window.matchMedia("(max-width: 760px)").matches;
-      const panelRight = document.getElementById("panel").getBoundingClientRect().right;
-      const padding = isSheet
-        ? { paddingTopLeft: [28, 112], paddingBottomRight: [28, window.innerHeight - card.top + 22] }
-        : { paddingTopLeft: [panelRight + 24, card.bottom + 44], paddingBottomRight: [32, 32] };
+      const padding = panelPad();
+      padding.paddingTopLeft[1] = Math.min(card.bottom + 24, window.innerHeight / 2);
       map.fitBounds(matches.map(({ item }) => item.marker.getLatLng()), { ...padding, maxZoom: 16 });
     }
 
-    budgetToggle.addEventListener("click", () => showBudgetCard(budgetCard.hidden));
-    document.getElementById("budgetClose").addEventListener("click", () => showBudgetCard(false));
-    budgetCard.addEventListener("keydown", e => {
-      if (e.key === "Escape") showBudgetCard(false);
-    });
+    function advanceBudget() {
+      if (!budgetAmount.reportValidity()) return;
+      budgetAmount.blur();
+      if (bedrooms) applyBudget();
+      else openStep(2);
+    }
+
     budgetForm.addEventListener("submit", e => {
       e.preventDefault();
-      applyBudget();
+      advanceBudget();
+    });
+    budgetAmount.addEventListener("focus", () => openStep(1));
+    budgetAmount.addEventListener("click", () => openStep(1));
+    budgetAmount.addEventListener("input", () => openStep(1));
+    budgetAmount.addEventListener("invalid", () => openStep(1));
+    budgetForm.addEventListener("click", e => {
+      if (e.target === budgetForm) budgetAmount.focus();
     });
     for (const preset of budgetPresets) {
       preset.addEventListener("click", () => {
         budgetAmount.value = preset.dataset.budget;
+        openStep(2);
+      });
+    }
+    for (const chip of budgetCard.querySelectorAll("[data-room]")) {
+      chip.addEventListener("click", () => {
+        bedrooms = chip.dataset.room;
         applyBudget();
       });
     }
-    for (const selector of [budgetBedrooms, budgetTolerance]) {
-      selector.addEventListener("change", () => applyBudget());
-    }
-    document.getElementById("budgetClear").addEventListener("click", () => {
+    budgetTolerance.addEventListener("change", () => applyBudget());
+    budgetBack.addEventListener("click", () => openStep(step - 1));
+    summaryText.addEventListener("click", () => {
+      budgetAmount.value = appliedAmount;
+      openStep(3);
+    });
+    function clearBudget() {
       budgetMatches = null;
+      bedrooms = null;
       budgetForm.reset();
-      for (const preset of budgetPresets) preset.setAttribute("aria-pressed", "false");
-      budgetStatus.hidden = budgetMissing.hidden = true;
+      budgetTolerance.value = "15";
+      budgetSummary.hidden = true;
+      budgetCard.querySelector("details").open = false;
       budgetResults.replaceChildren();
+      closeBudget();
       updateBudgetUrl();
       refreshMapOverlays();
+    }
+    document.getElementById("budgetClear").addEventListener("click", clearBudget);
+    document.getElementById("summaryClear").addEventListener("click", clearBudget);
+    document.addEventListener("pointerdown", e => {
+      budgetCoach.hidden = true;
+      if (!budgetFinder.contains(e.target)) closeBudget();
+    }, true);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !budgetCard.hidden) {
+        closeBudget();
+        if (budgetFinder.contains(document.activeElement)) document.activeElement.blur();
+      }
     });
+    budgetCoach.addEventListener("click", () => { budgetCoach.hidden = true; });
 
+    try {
+      budgetCoach.hidden = !!localStorage.getItem("budgetCoachSeen");
+      localStorage.setItem("budgetCoachSeen", "1");
+    } catch { budgetCoach.hidden = false; }
     const budgetParams = new URLSearchParams(location.search);
     if (budgetParams.has("budget")) {
       budgetAmount.value = budgetParams.get("budget");
-      if (["1", "2", "3", "any"].includes(budgetParams.get("br"))) budgetBedrooms.value = budgetParams.get("br");
-      if (["10", "15", "25"].includes(budgetParams.get("tol"))) budgetTolerance.value = budgetParams.get("tol");
-      showBudgetCard(true);
-      applyBudget(false);
+      if (budgetAmount.validity.valid) {
+        bedrooms = ["1", "2", "3"].includes(budgetParams.get("br")) ? budgetParams.get("br") : "any";
+        if (["10", "15", "25"].includes(budgetParams.get("tol"))) budgetTolerance.value = budgetParams.get("tol");
+        applyBudget(false);
+      }
     }
   </script>
 </body>
