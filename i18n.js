@@ -112,6 +112,8 @@
     out = out.replace(/（紧邻七郡）/g, " (next to District 7)");
     // names with Chinese fragments
     for (var ni = 0; ni < NAME_KEYS.length; ni++) out = out.split(NAME_KEYS[ni]).join(NAME_PARTS[NAME_KEYS[ni]]);
+    // Fragment replacement can glue English words, e.g. "Pearl" + "International".
+    out = out.replace(/([A-Za-z])(?=[A-Z][a-z])/g, "$1 ");
     out = out.replace(/ · 高岛屋/g, " · Takashimaya").replace(/ 安富/g, " An Phu").replace(/ 第7郡/g, " District 7").replace(/\(原 Big C\)/g, "(formerly Big C)");
     // prices in 万
     out = money(out);
