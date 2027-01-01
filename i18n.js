@@ -37,8 +37,8 @@
   var DISTRICTS = {
     "第1郡": "District 1", "第2郡": "District 2", "第3郡": "District 3", "第4郡": "District 4", "第5郡": "District 5", "第6郡": "District 6",
     "第7郡": "District 7", "第8郡": "District 8", "第9郡": "District 9", "第10郡": "District 10", "第11郡": "District 11", "第12郡": "District 12",
-    "平新郡": "Binh Tan District", "新平郡": "Tan Binh District", "平盛郡": "Binh Thanh District", "旧邑郡": "Go Vap District",
-    "富润郡": "Phu Nhuan District", "新富郡": "Tan Phu District", "守德郡": "Thu Duc District"
+    "平新郡": "Binh Tan", "新平郡": "Tan Binh", "平盛郡": "Binh Thanh", "旧邑郡": "Go Vap",
+    "富润郡": "Phu Nhuan", "新富郡": "Tan Phu", "守德郡": "Thu Duc"
   };
   var NAME_PARTS = {
     "金河": "Golden River", "西贡珍珠": "Saigon Pearl", "国际医院": "International Hospital", "澳大利亚": "Australian", "国际学校": "International School",
@@ -121,7 +121,7 @@
     // opening hours
     if (/\d:\d\d/.test(out)) {
       var H = [["周一至周五", "Mon–Fri"], ["周六周日", "Sat–Sun"], ["周一至周四", "Mon–Thu"], ["周五至周日", "Fri–Sun"], ["工作日", "Weekdays"],
-        ["周末", "Weekends"], ["每天", "Daily"], ["周一、周三", "Mon & Wed"], ["其他日", "Other days"], ["零售", "Retail"], ["餐饮", "Dining"],
+        ["周末", "Weekends"], ["每天", "Daily"], ["周一、周三", "Mon & Wed"], ["其他日", "Other days"], ["零售", "Retail "], ["餐饮", "Dining "],
         ["商场", "Mall"], ["超市", "supermarket"], ["（三楼 09:00 开门）", " (3rd floor opens 09:00)"], ["（以门店为准）", " (subject to the store)"],
         ["（非24小时营业）", " (not open 24 hours)"], ["；", "; "], ["，", ", "]];
       for (var j = 0; j < H.length; j++) out = out.split(H[j][0]).join(H[j][1]);
@@ -235,8 +235,10 @@
     var saved = null;
     try { saved = localStorage.getItem(KEY); } catch (e) {}
     var q = new URLSearchParams(location.search).get("lang");
-    lang = LANGS.indexOf(q) >= 0 ? q : (LANGS.indexOf(saved) >= 0 ? saved : "zh-Hans");
-    if (LANGS.indexOf(q) >= 0) { try { localStorage.setItem(KEY, lang); } catch (e) {} }
+    var browser = (navigator.language || "").toLowerCase();
+    var browserLang = browser.indexOf("zh-hant") === 0 || browser.indexOf("zh-tw") === 0 || browser.indexOf("zh-hk") === 0 || browser.indexOf("zh-mo") === 0
+      ? "zh-Hant" : (browser.indexOf("en") === 0 ? "en" : (browser.indexOf("zh") === 0 ? "zh-Hans" : null));
+    lang = LANGS.indexOf(q) >= 0 ? q : (LANGS.indexOf(saved) >= 0 ? saved : (browserLang || "zh-Hans"));
     var sel = document.getElementById("langSelect");
     if (sel) {
       sel.value = lang;
